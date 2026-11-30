@@ -511,6 +511,49 @@ String status = root.path("status").asText();</code></pre>
   <h3>Synchronization</h3>
   <p>Synchronization coordinates access to shared mutable state. A synchronized block provides mutual exclusion and establishes memory visibility between threads. Keep the protected section small and use the same lock consistently.</p>
 
+  <h3>Lock and ReentrantLock</h3>
+  <p><code>Lock</code> is an explicit locking interface for protecting shared mutable state, and <code>ReentrantLock</code> is its common implementation. Like <code>synchronized</code>, a successful lock release makes earlier writes visible to the next thread that acquires the same lock. <code>ReentrantLock</code> adds timed acquisition, interruptible waiting, optional fairness, multiple condition objects, and lock-state inspection. Use <code>synchronized</code> when simple block-scoped locking is enough. Use <code>ReentrantLock</code> when the additional controls are required.</p>
+
+  <ul>
+    <li><code>lock()</code> waits until the lock is acquired.</li>
+    <li><code>tryLock()</code> attempts acquisition immediately and returns <code>false</code> instead of waiting.</li>
+    <li>A reentrant lock can be acquired repeatedly by the same thread. Every successful acquisition must have a matching <code>unlock()</code>.</li>
+    <li>When code needs several locks, every thread should acquire them in the same global order to reduce deadlock risk.</li>
+    <li>Releasing multiple locks in reverse acquisition order is a clear and recommended practice, although Java does not require that order.</li>
+    <li>Every successfully acquired lock must be released inside <code>finally</code>. Never call <code>unlock()</code> when acquisition failed.</li>
+  </ul>
+
+  <div class="note-table-wrap">
+    <table class="note-methods-table">
+      <caption>Important Lock and ReentrantLock methods</caption>
+      <thead><tr><th scope="col">Method</th><th scope="col">Purpose</th><th scope="col">Important behavior</th></tr></thead>
+      <tbody>
+        <tr><td><code>lock()</code></td><td>Wait until the lock is acquired.</td><td>The wait is not interruptible; release the lock in <code>finally</code>.</td></tr>
+        <tr><td><code>unlock()</code></td><td>Release one acquisition of the lock.</td><td>The current thread must own the lock. One call releases one hold.</td></tr>
+        <tr><td><code>tryLock()</code></td><td>Attempt acquisition without waiting.</td><td>Returns <code>true</code> only when the caller acquired the lock.</td></tr>
+        <tr><td><code>tryLock(5, TimeUnit.SECONDS)</code></td><td>Wait up to five seconds for acquisition.</td><td>Returns <code>false</code> after the timeout and can throw <code>InterruptedException</code>.</td></tr>
+        <tr><td><code>lockInterruptibly()</code></td><td>Wait for the lock while allowing interruption.</td><td>Useful when cancellation or shutdown should stop a waiting thread.</td></tr>
+        <tr><td><code>isLocked()</code></td><td>Check whether any thread currently holds a <code>ReentrantLock</code>.</td><td>Useful for diagnostics, not for check-then-act coordination because the state can change immediately.</td></tr>
+        <tr><td><code>isHeldByCurrentThread()</code></td><td>Check whether the current thread owns the lock.</td><td>Useful for assertions, diagnostics, and guarded cleanup.</td></tr>
+        <tr><td><code>getHoldCount()</code></td><td>Return the current thread's reentrant acquisition count.</td><td>Each successful reentrant acquisition increases the count by one.</td></tr>
+        <tr><td><code>newCondition()</code></td><td>Create a condition associated with the lock.</td><td>Provides <code>await()</code> and <code>signal()</code> behavior similar to <code>wait()</code> and <code>notify()</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <pre><code>private final ReentrantLock lock = new ReentrantLock();
+
+public void updateBalance(BigDecimal amount) {
+    lock.lock();
+    try {
+        balance = balance.add(amount);
+    } finally {
+        lock.unlock();
+    }
+}</code></pre>
+
+  <p>For timed acquisition, store the result of <code>tryLock()</code> and enter <code>finally</code> only after it returns <code>true</code>. This prevents releasing a lock that the current thread never acquired.</p>
+
   <h3>Volatile Keyword</h3>
   <p><code>volatile</code> makes writes to a variable visible to other threads and prevents certain reorderings. It does not make compound operations such as <code>count++</code> atomic, so counters need an atomic type or locking.</p>
   <pre><code>class Worker implements Runnable {
