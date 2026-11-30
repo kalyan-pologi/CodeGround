@@ -76,7 +76,7 @@
 <p>Marks a method that Spring calls after the bean has been constructed and its dependencies have been injected. It suits small initialization tasks such as validating configuration or preparing an in-memory structure. Slow work delays application startup, so complex startup logic is better handled with an application event listener or runner.</p>
 
 <h3>@PreDestroy</h3>
-<p><code>@PreDestroy</code> marks a cleanup method that Spring calls before destroying a managed bean. It should release resources owned by the bean and finish quickly. Prototype beans do not receive automatic destruction callbacks from the container.</p>
+<p><code>@PreDestroy</code> marks a cleanup method that Spring calls before destroying a managed bean. It should release resources owned by the bean and finish quickly. Prototype beans do not receive automatic destruction callbacks from the container. During graceful shutdown, Spring stops accepting new work, lets in-flight operations finish within <code>spring.lifecycle.timeout-per-shutdown-phase</code>, stops managed consumers and schedulers, shuts down executors, and closes resources. Container termination time and load-balancer deregistration must allow that sequence to complete.</p>
 
 <h3>@PropertySource</h3>
 <p><code>@PropertySource</code> adds a properties file to Spring’s environment. It does not provide the full precedence and profile behavior of Spring Boot’s external configuration system, so Boot applications usually rely on <code>application.properties</code>, YAML, environment variables, and configuration imports.</p>
@@ -108,7 +108,7 @@
 <p>A Spring Boot starter is a curated dependency bundle for a capability such as web, security, data JPA, or testing. Starters simplify compatible dependency selection, while Boot’s dependency management controls versions even when starter transitive dependencies are used.</p>
 
 <h3>Spring Boot Actuator</h3>
-<p>Spring Boot Actuator exposes operational information through endpoints such as health, metrics, info, and loggers. Only required endpoints should be exposed, sensitive details must be protected, and readiness should distinguish temporary startup state from a healthy running service.</p>
+<p>Spring Boot Actuator exposes operational information through endpoints such as health, metrics, info, and loggers. Only required endpoints should be exposed, sensitive details must be protected, and readiness should distinguish temporary startup state from a healthy running service. For production capacity and traffic spikes, monitor request rate, p95 and p99 latency, errors, executor activity, queue depth, rejections, HikariCP usage, database latency, dependency latency, and memory. Protect downstream capacity with bounded pools, rate limits, backpressure, load shedding, caching, message queues, and horizontal scaling validated through load tests.</p>
 
 <h3>ApplicationRunner vs CommandLineRunner</h3>
 <p>Both runners execute after the application context starts. <code>CommandLineRunner</code> receives raw string arguments, while <code>ApplicationRunner</code> receives parsed option and non-option arguments. Startup work should be bounded because runner failure prevents the application from starting successfully.</p>
@@ -399,7 +399,7 @@ jwt.getClaimAsString("email"); // John's email</code></pre>
 <h2>Spring Cache</h2>
 
 <h3>Spring Cache</h3>
-<p>Spring Cache provides annotations and interfaces over cache providers such as Caffeine or Redis. Caching improves repeated reads but introduces staleness, invalidation, key design, serialization, and failure-handling concerns.</p>
+<p>Spring Cache provides annotations and interfaces over cache providers such as Caffeine or Redis. Caching improves repeated reads but introduces staleness, invalidation, key design, serialization, and failure-handling concerns. If Redis is used only as a cache, short timeouts and a database fallback may be acceptable only when concurrency limits protect the database from a cache stampede. Sessions, distributed locks, and rate limits may require fail-closed behavior or managed failover because bypassing Redis could break correctness or security.</p>
 
 <h3>@Cacheable</h3>
 <p><code>@Cacheable</code> checks the cache before invoking a method and stores the returned value on a miss. The key must include every input that affects the result, and self-invocation can bypass the proxy.</p>
@@ -450,7 +450,7 @@ jwt.getClaimAsString("email"); // John's email</code></pre>
 <h2>Spring Integration &amp; Messaging (Kafka/RabbitMQ)</h2>
 
 <h3>Spring Integration</h3>
-<p>Spring Integration implements enterprise integration patterns through messages, channels, routers, transformers, filters, and adapters. It suits applications that need structured in-process integration flows between external systems.</p>
+<p>Spring Integration implements enterprise integration patterns through messages, channels, routers, transformers, filters, and adapters. It suits applications that need structured in-process integration flows between external systems. Broker consumers should assume at-least-once delivery. Use a unique event ID and database unique constraint, and register the event in the same transaction as the business update so a Kafka redelivery becomes a harmless no-op. Broker exactly-once features do not automatically make external database or API side effects exactly once.</p>
 
 <h3>@MessageEndpoint</h3>
 <p><code>@MessageEndpoint</code> identifies a component that handles or transforms Spring Integration messages. It is a semantic specialization of <code>@Component</code>.</p>
@@ -511,7 +511,7 @@ jwt.getClaimAsString("email"); // John's email</code></pre>
 <p><code>@LoadBalanced</code> customizes an HTTP client builder to resolve logical service names through Spring Cloud LoadBalancer. Load balancing distributes calls but does not replace timeouts, circuit breakers, or health-aware discovery.</p>
 
 <h3>Resilience4j: Rate Limiter, Retry, Circuit Breaker, and Bulkhead</h3>
-<p>Resilience4j protects an outbound dependency with independent policies. Apply them at the service boundary, keep retries bounded, retry only transient and idempotent operations, and provide a useful fallback or clear failure response. The configuration below gives the <code>creditService</code> dependency a rate limit, three attempts with backoff, a circuit that opens after a measured failure rate, and a concurrency cap.</p>
+<p>Resilience4j protects an outbound dependency with independent policies. Configure connection and response timeouts so a slow dependency cannot occupy every worker. Keep retries bounded, use exponential backoff and jitter, respect <code>Retry-After</code>, retry only transient and idempotent operations, and keep all attempts inside the overall request deadline. Non-idempotent payments or credit deductions require an idempotency key. A circuit breaker records failures and slow calls while closed, rejects calls while open, and allows limited probes while half-open. Pair it with a bulkhead or concurrency limit and provide cached data, a partial result, HTTP 503, manual review, or asynchronous HTTP 202 behavior when the business rule permits. The configuration below gives the <code>creditService</code> dependency a rate limit, three attempts with backoff, a circuit that opens after a measured failure rate, and a concurrency cap.</p>
 <pre><code>resilience4j:
   ratelimiter:
     instances:
