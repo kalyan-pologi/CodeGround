@@ -776,7 +776,16 @@ try {
   <p>JMX exposes managed objects, attributes, and operations for runtime monitoring and administration. Remote JMX access must be secured because it can reveal sensitive data and invoke management operations.</p>
 
   <h3>Profiling</h3>
-  <p>Profiling measures CPU time, allocation, locks, threads, and memory retention to locate real bottlenecks. Start by defining the affected users, endpoints, instances, severity, and incident start time, then correlate logs, metrics, traces, thread dumps, heap evidence, deployment history, and dependency health. For high CPU, identify the busiest native thread and match it to repeated thread dumps or Java Flight Recorder data. For latency, split total time across queue wait, application work, database calls, and downstream calls, and compare p50, p95, and p99 rather than averages alone. Optimize the measured bottleneck and verify the result with the same evidence.</p>
+  <p>Profiling measures CPU time, allocation, locks, threads, and memory retention to locate real bottlenecks.</p>
+  <ol>
+    <li><strong>Identify the problem:</strong> Define affected users, endpoints, instances, severity, and incident start time.</li>
+    <li><strong>Collect evidence:</strong> Review logs, metrics, traces, thread dumps, heap evidence, and deployment history.</li>
+    <li><strong>Find the root cause:</strong> Check application code, concurrency, database, infrastructure, configuration, and downstream dependencies.</li>
+    <li><strong>Mitigate the impact:</strong> Use rollback, scaling, rate limiting, circuit breaking, or traffic isolation when appropriate.</li>
+    <li><strong>Implement and validate the fix:</strong> Apply the correction, run automated tests, and verify performance with evidence.</li>
+    <li><strong>Prevent recurrence:</strong> Add root-cause actions, monitoring, alerts, regression tests, and architectural improvements.</li>
+  </ol>
+  <p>For high CPU, identify the busiest native thread and match it to repeated thread dumps or Java Flight Recorder data. For latency, split total time across queue wait, application work, database calls, and downstream calls, and compare p50, p95, and p99 rather than averages alone.</p>
 
   <h2>Reflection, Annotations &amp; Build Tooling</h2>
 
