@@ -8,25 +8,25 @@
 <h2>Core / IoC / DI</h2>
 
 <h3>Spring Framework</h3>
-<p>Comprehensive framework for enterprise Java applications providing IoC, AOP, and integration capabilities. Use case: enterprise applications, dependency management, modular development.</p>
+<p>Spring is a Java application framework built around dependency injection and modular infrastructure. It manages application objects, integrates web, data, security, messaging, and transaction features, and lets business code depend on interfaces instead of framework setup.</p>
 
 <h3>Inversion of Control (IoC)</h3>
-<p>Design principle where object creation and wiring is handled by the Spring container. Use case: loose coupling, testability, configuration management.</p>
+<p>In Spring, Inversion of Control means Spring creates and manages objects for us. A class does not create its own dependencies. It asks for what it needs, and Spring connects everything. This keeps the code loosely coupled, makes testing easier, and lets us change implementations without changing the main class. IoC is the principle, and Dependency Injection is the main way Spring applies it.</p>
 
 <h3>Dependency Injection (DI)</h3>
-<p>IoC implementation where dependencies are injected into objects rather than created internally. Use case: testable code, modular design, configuration flexibility.</p>
+<p>Dependency Injection means a class receives the objects it needs from Spring instead of creating them itself. Spring supports constructor, setter, and field injection. Constructor injection makes required dependencies explicit, creates a complete object, supports final fields, and allows tests to pass mocks or alternate implementations directly.</p>
 
 <h3>ApplicationContext</h3>
-<p>Advanced IoC container providing enterprise features like AOP, internationalization, event handling. Use case: enterprise applications, resource management, bean lifecycle.</p>
+<p><code>ApplicationContext</code> is the main Spring container. It creates beans, connects their dependencies, manages their configuration and lifecycle, and handles bean scopes. It also supports features like application events, internationalization, and AOP. In Spring Boot, the application context starts with the application. By default, most beans are singleton beans, so Spring uses the same instance throughout that context.</p>
 
 <h3>BeanFactory</h3>
-<p>Basic IoC container for simple dependency injection. Use case: lightweight applications, memory-constrained environments, basic DI needs.</p>
+<p><code>BeanFactory</code> is Spring’s basic bean container and provides bean creation and dependency injection. <code>ApplicationContext</code> builds on it with events, internationalization, resource loading, and automatic processor registration, so application code normally uses <code>ApplicationContext</code>.</p>
 
 <h3>Bean Lifecycle</h3>
-<p>Managed object lifecycle: instantiation, dependency injection, initialization, destruction. Use case: resource management, cleanup operations, initialization logic.</p>
+<p>Spring creates a bean, injects its dependencies, runs aware callbacks and bean processors, calls initialization methods, and later invokes destruction callbacks when the context closes. Proxy creation can wrap the bean during this process, so the object injected into callers may be a proxy rather than the original instance.</p>
 
 <h3>Bean Scopes</h3>
-<p>Defines bean instance creation strategy: singleton, prototype, request, session, application. Use case: state management, performance optimization, web applications.</p>
+<p>A bean scope controls how many instances Spring creates and how long they live. Singleton is one instance per application context, prototype creates a new instance for each lookup, and web scopes tie instances to a request, session, or servlet application. Singleton beans should normally remain stateless or thread-safe.</p>
 
 <figure class="note-figure">
   <img src="assets/img/spring-core-ioc-di-bean-lifecycle.png" alt="Spring Core architecture diagram showing ApplicationContext and BeanFactory, IoC, dependency injection, bean lifecycle, bean scopes, AOP, and integration">
@@ -34,164 +34,163 @@
 </figure>
 
 <h3>@Component</h3>
-<p>Marks a class as a Spring-managed bean for component scanning. Use case: auto-detection, service layer classes, general-purpose beans.</p>
+<p><code>@Component</code> marks a class for component scanning so Spring can register and manage it as a bean. The class must be under a scanned package, and constructor injection makes its required dependencies explicit.</p>
 
 <h3>@Service</h3>
-<p>Specialization of @Component for service layer classes. Use case: business logic layer, service classes, semantic clarity.</p>
+<p><code>@Service</code> is a specialized <code>@Component</code> used for business logic. It communicates the class’s role to readers and tools, while bean registration works the same way as a regular component.</p>
 
 <h3>@Repository</h3>
-<p>Specialization of @Component for the data access layer with exception translation. Use case: DAO classes, database operations, exception handling.</p>
+<p><code>@Repository</code> marks a data-access component. In addition to component scanning, Spring can translate supported persistence exceptions into its consistent <code>DataAccessException</code> hierarchy.</p>
 
 <h3>@Controller</h3>
-<p>Specialization of @Component for web layer request handlers. Use case: MVC controllers, request mapping, web applications.</p>
+<p><code>@Controller</code> marks a Spring MVC request handler whose methods can return views or response bodies. For REST endpoints, <code>@RestController</code> combines <code>@Controller</code> with <code>@ResponseBody</code>.</p>
 
 <h3>@Configuration</h3>
-<p>Marks a class as configuration containing @Bean methods. Use case: Java-based configuration, bean definitions, application setup.</p>
+<p><code>@Configuration</code> marks a class that declares bean definitions. In full proxy mode, Spring intercepts calls between <code>@Bean</code> methods so singleton semantics are preserved. Use <code>proxyBeanMethods = false</code> when inter-bean method calls are not needed.</p>
 
 <h3>@Bean</h3>
-<p>Method-level annotation creating Spring-managed beans. Use case: third-party object integration, custom bean creation, configuration methods.</p>
+<p><code>@Bean</code> registers the object returned by a configuration method in the Spring container. It is useful for third-party classes, explicit construction, or setup that cannot be expressed with component scanning.</p>
 
 <h3>@Autowired</h3>
-<p>Automatic dependency injection by type. Use case: constructor, field, setter injection, reducing boilerplate code.</p>
+<p><code>@Autowired</code> asks Spring to resolve a dependency primarily by type. A single constructor does not need the annotation. Constructor injection is preferred for required dependencies, while setter injection suits optional dependencies.</p>
 
 <h3>@Qualifier</h3>
-<p>Resolves ambiguity when multiple beans of the same type exist. Use case: bean selection, dependency disambiguation, specific bean injection.</p>
+<p><code>@Qualifier</code> selects a specific bean when several beans match the required type. The qualifier should describe the implementation’s role, and it can be placed on both the bean definition and the injection point.</p>
 
 <h3>@Primary</h3>
-<p>Gives precedence when multiple beans of the same type exist. Use case: default bean selection, preference indication, autowiring conflicts.</p>
+<p><code>@Primary</code> makes one bean the default choice when multiple candidates share a type. <code>@Qualifier</code> still takes precedence when the caller requests a specific candidate.</p>
 
 <h3>@Value</h3>
-<p>Injects values from properties files or expressions. Use case: configuration values, property injection, externalized configuration.</p>
+<p>Injects a value from a property, environment variable, or Spring expression into a field or constructor parameter. It works well for a small number of simple settings. Large groups of related properties are easier to validate, test, and maintain with <code>@ConfigurationProperties</code>.</p>
 
 <h3>@ConfigurationProperties</h3>
-<p>Maps properties to POJO fields for type-safe configuration. Use case: hierarchical properties, configuration validation, type safety.</p>
+<p>Maps a group of related properties into a typed class. It works well for database, Kafka, or service settings because it supports nested values, clear prefixes, and validation with annotations such as <code>@Validated</code> and <code>@NotNull</code>. It is easier to maintain than many individual <code>@Value</code> fields.</p>
 
 <h3>@Profile</h3>
-<p>Conditional bean creation based on active profiles. Use case: environment-specific beans, deployment flexibility, configuration switching.</p>
+<p>Creates or enables beans only when a specific profile is active, such as <code>local</code>, <code>test</code>, or <code>prod</code>. It is useful when an implementation truly differs by environment. Too much business behavior behind profiles makes deployments harder to understand. The active profile can be selected through configuration or an environment variable.</p>
 
 <h3>@Conditional</h3>
-<p>Creates beans based on custom conditions. Use case: complex conditional logic, feature toggles, environment-based configuration.</p>
+<p>Lets Spring create a bean only when a condition is satisfied. Spring Boot uses conditional annotations heavily for auto-configuration, such as creating a bean only when a class or property is present. <code>@Profile</code> selects named environments, while conditions can inspect classes, properties, beans, or custom application state.</p>
 
 <h3>@PostConstruct</h3>
-<p>Method executed after dependency injection completion. Use case: bean initialization, resource setup, post-injection logic.</p>
+<p>Marks a method that Spring calls after the bean has been constructed and its dependencies have been injected. It suits small initialization tasks such as validating configuration or preparing an in-memory structure. Slow work delays application startup, so complex startup logic is better handled with an application event listener or runner.</p>
 
 <h3>@PreDestroy</h3>
-<p>Method executed before bean destruction. Use case: resource cleanup, connection closing, graceful shutdown.</p>
+<p><code>@PreDestroy</code> marks a cleanup method that Spring calls before destroying a managed bean. It should release resources owned by the bean and finish quickly. Prototype beans do not receive automatic destruction callbacks from the container.</p>
 
 <h3>@PropertySource</h3>
-<p>Specifies property files for configuration. Use case: external configuration, environment-specific properties, configuration management.</p>
+<p><code>@PropertySource</code> adds a properties file to Spring’s environment. It does not provide the full precedence and profile behavior of Spring Boot’s external configuration system, so Boot applications usually rely on <code>application.properties</code>, YAML, environment variables, and configuration imports.</p>
 
 <h3>@Import</h3>
-<p>Imports additional configuration classes. Use case: configuration composition, modular configuration, configuration reuse.</p>
+<p><code>@Import</code> adds configuration classes, component classes, selectors, or registrars to the current context. It supports modular configuration without depending only on broad component scanning.</p>
 
 <h3>BeanPostProcessor</h3>
-<p>Processes beans before/after initialization. Use case: bean modification, proxy creation, custom initialization logic.</p>
+<p><code>BeanPostProcessor</code> can inspect or replace bean instances before and after initialization. Spring uses this extension point for features such as dependency annotations and proxies. Application code rarely needs to implement one directly.</p>
 
 <h3>BeanFactoryPostProcessor</h3>
-<p>Modifies bean definitions before instantiation. Use case: configuration modification, bean definition customization, framework integration.</p>
+<p><code>BeanFactoryPostProcessor</code> modifies bean definitions before normal beans are instantiated. It works with configuration metadata rather than finished bean objects and is mainly used by framework infrastructure.</p>
 
 <h2>Spring Boot</h2>
 
 <h3>Spring Boot</h3>
-<p>Opinionated framework providing auto-configuration and embedded servers. Use case: rapid development, microservices, standalone applications.</p>
+<p>Spring Boot builds on Spring with opinionated defaults, auto-configuration, starter dependencies, and embedded servers. It reduces setup while still allowing explicit configuration to replace or customize the defaults.</p>
 
 <h3>Auto-Configuration</h3>
-<p>Automatic bean configuration based on classpath dependencies. Use case: reducing boilerplate, convention over configuration, quick setup.</p>
+<p>Auto-configuration creates beans based on the classpath, existing beans, properties, and application type. It backs off when the application provides its own bean. The condition evaluation report helps explain why a configuration matched or did not match.</p>
 
 <h3>@SpringBootApplication</h3>
-<p>Combines @Configuration, @EnableAutoConfiguration, @ComponentScan. Use case: main application class, Spring Boot startup, component scanning.</p>
+<p><code>@SpringBootApplication</code> combines <code>@Configuration</code>, <code>@EnableAutoConfiguration</code>, and <code>@ComponentScan</code>. Place it in a root package so component scanning includes the application’s packages without scanning unrelated code.</p>
 
 <h3>@EnableAutoConfiguration</h3>
-<p>Enables Spring Boot's auto-configuration mechanism. Use case: automatic bean creation, dependency-based configuration, rapid setup.</p>
+<p><code>@EnableAutoConfiguration</code> activates Spring Boot’s conditional configuration selection. Specific auto-configurations can be excluded when they are inappropriate, but providing an explicit replacement bean is often the cleaner customization.</p>
 
 <h3>Spring Boot Starter</h3>
-<p>Pre-configured dependency bundles for specific functionality. Use case: simplified dependency management, quick project setup, best practices.</p>
+<p>A Spring Boot starter is a curated dependency bundle for a capability such as web, security, data JPA, or testing. Starters simplify compatible dependency selection, while Boot’s dependency management controls versions even when starter transitive dependencies are used.</p>
 
 <h3>Spring Boot Actuator</h3>
-<p>Production-ready features for monitoring and management. Use case: health checks, metrics, application monitoring, DevOps integration.</p>
+<p>Spring Boot Actuator exposes operational information through endpoints such as health, metrics, info, and loggers. Only required endpoints should be exposed, sensitive details must be protected, and readiness should distinguish temporary startup state from a healthy running service.</p>
 
 <h3>ApplicationRunner vs CommandLineRunner</h3>
-<p>Interfaces for running code after application startup. Use case: initialization tasks, data loading, startup operations.</p>
+<p>Both runners execute after the application context starts. <code>CommandLineRunner</code> receives raw string arguments, while <code>ApplicationRunner</code> receives parsed option and non-option arguments. Startup work should be bounded because runner failure prevents the application from starting successfully.</p>
 
 <h2>Spring AOP</h2>
 
 <h3>Spring AOP</h3>
-<p>Aspect-Oriented Programming for cross-cutting concerns. Use case: logging, security, transactions, monitoring, caching.</p>
+<p>Spring AOP applies cross-cutting behavior such as transactions, authorization, metrics, or caching through proxies. Proxy-based advice normally intercepts calls that enter the bean from another object, so self-invocation can bypass the advice.</p>
 
 <h3>@Aspect</h3>
-<p>Marks a class as an aspect containing advice and pointcuts. Use case: cross-cutting concern implementation, modular design, separation of concerns.</p>
+<p><code>@Aspect</code> marks a class that groups pointcuts and advice. The aspect must also be registered as a Spring bean, and its pointcuts should remain narrow enough to avoid surprising unrelated methods.</p>
 
 <h3>@Pointcut</h3>
-<p>Defines where advice should be applied. Use case: advice targeting, method selection, aspect configuration.</p>
+<p><code>@Pointcut</code> names an expression that selects method executions for advice. Expressions can match packages, types, methods, annotations, or arguments. Reusable named pointcuts keep targeting rules consistent.</p>
 
 <h3>@Before</h3>
-<p>Advice executed before method execution. Use case: pre-processing, validation, logging, security checks.</p>
+<p><code>@Before</code> advice runs before the selected method. It can validate or observe the call, but it cannot replace the return value and should throw an exception only when the call must be stopped.</p>
 
 <h3>@After</h3>
-<p>Advice executed after method execution (regardless of outcome). Use case: cleanup, logging, resource management, monitoring.</p>
+<p><code>@After</code> advice runs after the selected method finishes whether it returned or threw, similar to a <code>finally</code> block. It suits cleanup or completion metrics that must run for both outcomes.</p>
 
 <h3>@AfterReturning</h3>
-<p>Advice executed after successful method return. Use case: result processing, success logging, post-processing.</p>
+<p><code>@AfterReturning</code> advice runs only after a successful return and can inspect the result. It does not run when the target method throws an exception.</p>
 
 <h3>@AfterThrowing</h3>
-<p>Advice executed when a method throws an exception. Use case: exception handling, error logging, cleanup after errors.</p>
+<p><code>@AfterThrowing</code> advice runs when the selected method throws a matching exception. It can record failure context, but exception translation should preserve the original cause and avoid duplicate logging.</p>
 
 <h3>@Around</h3>
-<p>Most powerful advice, wrapping method execution. Use case: performance monitoring, caching, transaction management, complete control.</p>
+<p><code>@Around</code> advice wraps the complete method call and controls whether and when <code>proceed()</code> is invoked. It can measure duration, transform results, or translate failures, but forgetting to proceed prevents the target method from running.</p>
 
 <h2>Spring MVC / REST</h2>
 
 <h3>Spring MVC</h3>
-<p>Web framework following the Model-View-Controller pattern. Use case: web applications, REST APIs, request handling, view rendering.</p>
+<p>Spring MVC is the servlet-based web framework for request routing, validation, REST responses, and server-rendered views. Requests pass through <code>DispatcherServlet</code>, which finds a handler, invokes it, and writes a response or resolves a view.</p>
 
 <h3>DispatcherServlet</h3>
-<p>Front controller handling all requests in Spring MVC. Use case: request routing, handler mapping, view resolution, centralized control.</p>
+<p><code>DispatcherServlet</code> is Spring MVC’s front controller. It delegates to handler mappings, adapters, exception resolvers, message converters, and view resolvers, which keeps request processing centralized and extensible.</p>
 
 <!-- HandlerInterceptor runs around controller execution after DispatcherServlet routing. -->
 <h3>HandlerInterceptor</h3>
-<p>Intercepts requests before/after handler execution. Use case: authentication, logging, request preprocessing, response modification. Sits in the Spring servlet chain after the DispatcherServlet, so it has access to Spring beans and the request context, unlike servlet filters. Implement <code>preHandle</code> to run before the handler, <code>postHandle</code> after a successful handler return, and <code>afterCompletion</code> after the response is written for cleanup.</p>
+<p>A <code>HandlerInterceptor</code> runs around controller execution after <code>DispatcherServlet</code> selects a handler. <code>preHandle</code> runs before the controller, <code>postHandle</code> after a successful return, and <code>afterCompletion</code> after request completion. It suits request logging and controller-related checks, while servlet filters run earlier and can wrap raw requests and responses.</p>
 
 <figure class="note-figure">
   <img src="assets/img/filter-vs-spring-interceptor-vs-feign-interceptor-comparison.png" alt="Comparison table of Servlet Filter, Spring HandlerInterceptor, and Feign Interceptor">
   <figcaption>Spring MVC request pipeline and Filter, HandlerInterceptor, and Feign Interceptor comparison.</figcaption>
 </figure>
-</figure>
 
 <h3>@RestController</h3>
-<p>Combines @Controller and @ResponseBody for REST API development. Use case: REST APIs, JSON responses, microservices.</p>
+<p><code>@RestController</code> combines <code>@Controller</code> and <code>@ResponseBody</code>, so handler return values are written through HTTP message converters, usually as JSON. Return DTOs instead of persistence entities to keep the API contract controlled.</p>
 
 <h3>@RequestMapping</h3>
-<p>Maps requests to handler methods with URL patterns. Use case: URL routing, HTTP method mapping, request handling.</p>
+<p><code>@RequestMapping</code> maps requests by path, HTTP method, headers, parameters, content type, or accepted response type. It can define a shared route at class level and more specific routes on methods.</p>
 
 <h3>@GetMapping/@PostMapping/@PutMapping/@DeleteMapping</h3>
-<p>Specialized request mappings for HTTP methods. Use case: RESTful services, HTTP-method-specific handling, cleaner code.</p>
+<p>These shortcut annotations map handlers to specific HTTP methods. GET is for safe reads, POST for creation or commands, PUT for full idempotent replacement, and DELETE for removal.</p>
 
 <h3>@PathVariable</h3>
-<p>Extracts values from URL path segments. Use case: RESTful URLs, dynamic routing, URL parameters.</p>
+<p><code>@PathVariable</code> binds a URI path segment to a method parameter, such as an order ID. Conversion failures produce a client error, and the route should identify a resource rather than carry optional filters.</p>
 
 <h3>@RequestParam</h3>
-<p>Extracts query parameters from a request. Use case: query string handling, optional parameters, form data processing.</p>
+<p><code>@RequestParam</code> binds query parameters or form values. It supports required flags and defaults and works well for filtering, sorting, pagination, and optional request controls.</p>
 
 <h3>@RequestBody</h3>
-<p>Maps the request body to a method parameter (usually JSON). Use case: REST APIs, JSON processing, POST/PUT operations.</p>
+<p><code>@RequestBody</code> asks an HTTP message converter to deserialize the request body into a Java type. Pair it with <code>@Valid</code> for DTO validation and return clear 400 responses for malformed or invalid input.</p>
 
 <h3>@ResponseBody</h3>
-<p>Converts a method's return value to the response body. Use case: JSON responses, REST APIs, AJAX endpoints.</p>
+<p><code>@ResponseBody</code> writes a controller method’s return value directly to the HTTP response through a message converter instead of resolving a view. <code>@RestController</code> applies this behavior to every handler in the class.</p>
 
 <h3>@ModelAttribute</h3>
-<p>Binds request parameters to object attributes. Use case: form handling, data binding, model population.</p>
+<p><code>@ModelAttribute</code> binds request parameters to an object and can expose common model data to views. Binding should be limited to intended fields so clients cannot set sensitive properties.</p>
 
 <h3>Model and ModelAndView</h3>
-<p>Objects for passing data to views. Use case: MVC pattern, view data passing, template rendering.</p>
+<p><code>Model</code> stores attributes for a view, while <code>ModelAndView</code> carries both the view name and model data. REST controllers usually return response DTOs instead of either type.</p>
 
 <h3>ViewResolver</h3>
-<p>Resolves logical view names to actual view implementations. Use case: view technology abstraction, template resolution, rendering configuration.</p>
+<p>A <code>ViewResolver</code> converts a logical view name into the template or view that renders the response. Spring Boot configures resolvers for supported template engines when their dependencies are present.</p>
 
 <h3>@ControllerAdvice</h3>
-<p>Global exception handling across multiple controllers. Use case: centralized exception handling, error responses, logging.</p>
+<p><code>@ControllerAdvice</code> applies exception handlers, binders, or model attributes across selected controllers. <code>@RestControllerAdvice</code> also writes handler results to the response body, making it suitable for consistent API errors.</p>
 
 <h3>@ExceptionHandler</h3>
-<p>Handles specific exceptions in controllers. Use case: exception handling, error responses, graceful error management.</p>
+<p><code>@ExceptionHandler</code> maps an exception type to a controller or advice method. The handler should translate domain failures into stable HTTP statuses and safe response bodies while preserving diagnostic details in internal logs.</p>
 
 <figure class="note-figure">
   <img src="assets/img/http-status-codes-table.png" alt="Table of common HTTP status codes and their meaning for REST APIs">
@@ -199,36 +198,36 @@
 </figure>
 
 <h3>@Valid</h3>
-<p>Triggers validation on request parameters/body. Use case: input validation, data integrity, error prevention.</p>
+<p><code>@Valid</code> triggers Jakarta Bean Validation for an object and cascades into nested fields also marked with <code>@Valid</code>. Request DTO validation failures usually become <code>MethodArgumentNotValidException</code>.</p>
 
 <h3>@Validated</h3>
-<p>Spring's validation annotation supporting validation groups. Use case: method-level validation, validation groups, complex validation scenarios.</p>
+<p><code>@Validated</code> is Spring’s validation variant with support for validation groups and method-level validation. Groups can apply different constraints for create and update flows, but too many groups make one DTO difficult to understand.</p>
 
 <h2>Spring Security</h2>
 
 <h3>Spring Security</h3>
-<p>Comprehensive security framework for authentication and authorization. Use case: application security, user management, access control.</p>
+<p>Spring Security applies authentication, authorization, exploit protection, and security context management through a filter chain. Authentication establishes who the caller is, while authorization decides whether that identity may access a resource.</p>
 
 <h3>@Secured</h3>
-<p>Method-level security annotation for role-based access. Use case: method security, role checking, access control.</p>
+<p><code>@Secured</code> restricts a method using simple role names. It is useful for straightforward role checks, but expression-based annotations provide more flexible rules.</p>
 
 <h3>@PreAuthorize/@PostAuthorize</h3>
-<p>Expression-based method security. Use case: complex authorization logic, dynamic security, fine-grained access control.</p>
+<p><code>@PreAuthorize</code> checks an expression before the method runs, while <code>@PostAuthorize</code> can inspect the returned object afterward. Pre-authorization is safer when access can be decided before loading or changing data.</p>
 
 <h3>@EnableWebSecurity</h3>
-<p>Enables Spring Security web features. Use case: security configuration, web security setup, authentication.</p>
+<p><code>@EnableWebSecurity</code> activates Spring Security’s web configuration support. Modern applications normally expose one or more <code>SecurityFilterChain</code> beans instead of extending the removed adapter-based configuration.</p>
 
 <h3>@EnableMethodSecurity</h3>
-<p>Enables method-level security annotations. Use case: method security, authorization, access control.</p>
+<p><code>@EnableMethodSecurity</code> activates annotations such as <code>@PreAuthorize</code>, <code>@PostAuthorize</code>, and <code>@Secured</code>. Calls must pass through the Spring proxy, so self-invocation can bypass method-security advice.</p>
 
 <h3>UserDetailsService</h3>
-<p>Interface for loading user-specific data during authentication. Use case: custom user loading, authentication, user management.</p>
+<p><code>UserDetailsService</code> loads a user record by username for authentication. It returns credentials and authorities but does not verify the password itself; an authentication provider performs that comparison.</p>
 
 <h3>PasswordEncoder</h3>
-<p>Interface for password hashing and verification. Use case: password security, authentication, credential management.</p>
+<p><code>PasswordEncoder</code> hashes passwords and verifies raw input against a stored hash. Adaptive algorithms such as bcrypt, scrypt, PBKDF2, or Argon2 should use an appropriate work factor, and passwords should never be stored with reversible encryption or a fast general-purpose hash.</p>
 
 <h3>SecurityContextHolder</h3>
-<p>Holds security context for the current thread. Use case: authentication information access, user details retrieval, security context.</p>
+<p><code>SecurityContextHolder</code> provides the current <code>Authentication</code>, normally through thread-local storage. The security filters create and clear the context around a request. Async work requires explicit context propagation.</p>
 
 <h3>One JWT Request: John Reads His Credit Balance</h3>
 <p>John sends a JWT to <code>/credits/balance</code>. Spring Security validates the token, creates an <code>Authentication</code> object, and stores it in the current <code>SecurityContext</code>. The <code>SecurityContextHolder</code> is the thread-local entry point used to find that context.</p>
@@ -290,66 +289,66 @@ jwt.getClaimAsString("email"); // John's email</code></pre>
 </div>
 
 <h3>CORS Configuration</h3>
-<p>Cross-Origin Resource Sharing configuration for web security. Use case: frontend-backend communication, API access, web security.</p>
+<p>CORS controls which browser origins may call an API and which methods, headers, and credentials are allowed. It is enforced by browsers and is not a replacement for authentication or authorization.</p>
 
 <h3>@CrossOrigin</h3>
-<p>Enables CORS for specific endpoints. Use case: frontend-backend communication, API access, cross-domain requests.</p>
+<p><code>@CrossOrigin</code> applies CORS rules to a controller or handler. Central configuration is easier to audit for large APIs, while endpoint-level configuration is useful for a small exception.</p>
 
 <h3>CSRF Protection</h3>
-<p>Cross-Site Request Forgery protection mechanism. Use case: web security, form protection, token-based security.</p>
+<p>CSRF protection prevents a malicious site from causing a browser to submit an authenticated state-changing request. It is important for cookie or session authentication. A stateless API using bearer tokens outside cookies may use a different threat model before disabling it.</p>
 
 <h3>OAuth2 Integration</h3>
-<p>OAuth2 authentication and authorization support. Use case: third-party authentication, SSO, secure API access.</p>
+<p>OAuth 2.0 delegates authorization using access tokens. OpenID Connect adds identity information for login. A Spring application can act as an OAuth client, resource server, or authorization server, and each role has different configuration.</p>
 
 <h3>JWT Integration</h3>
-<p>JSON Web Token support for stateless authentication. Use case: microservices authentication, stateless security, token-based auth.</p>
+<p>A JWT is a signed token containing claims such as subject, issuer, audience, expiry, and authorities. The resource server must verify the signature and claims on every request. JWT contents are encoded, not automatically encrypted, and revocation requires an explicit strategy.</p>
 
 <h2>Spring Data JPA</h2>
 
 <h3>Spring Data JPA</h3>
-<p>Simplifies JPA-based data access with repositories. Use case: database operations, CRUD operations, query generation.</p>
+<p>Spring Data JPA builds repository implementations on top of JPA and can derive queries from method names. It reduces boilerplate but does not remove the need to understand transactions, entity state, fetch plans, query counts, and database constraints.</p>
 
 <h3>JpaRepository</h3>
-<p>Repository interface providing CRUD and batch operations. Use case: database operations, entity management, data persistence.</p>
+<p><code>JpaRepository</code> provides CRUD, pagination, sorting, flush, and batch-oriented methods for an entity. Repository methods should expose domain-focused operations rather than allowing every caller to build arbitrary persistence behavior.</p>
 
 <h3>@Entity</h3>
-<p>Marks a class as a JPA entity mapped to a database table. Use case: object-relational mapping, database entities, persistence.</p>
+<p><code>@Entity</code> marks a class as a persistent JPA type with an identity. It needs an identifier and a no-argument constructor accessible to the provider. Entities should protect invariants and avoid accidental serialization of lazy relationships.</p>
 
 <h3>@Table</h3>
-<p>Specifies table details for entity mapping. Use case: custom table naming, schema specification, database mapping.</p>
+<p><code>@Table</code> customizes the table name, schema, unique constraints, and indexes for an entity. Database migrations remain the authoritative way to create and evolve production schema.</p>
 
 <h3>@Id</h3>
-<p>Marks a field as the primary key. Use case: entity identification, database mapping, primary key specification.</p>
+<p><code>@Id</code> marks the property that identifies an entity. Identifier choice affects equality, batching, database locality, and whether an entity has a stable identity before it is persisted.</p>
 
 <h3>@GeneratedValue</h3>
-<p>Specifies the primary key generation strategy. Use case: auto-generated keys, database sequences, key management.</p>
+<p><code>@GeneratedValue</code> delegates identifier generation through identity columns, sequences, tables, or provider selection. Sequence strategies often support better insert batching than identity generation.</p>
 
 <h3>@Column</h3>
-<p>Maps an entity field to a database column. Use case: custom column mapping, database constraints, field specification.</p>
+<p><code>@Column</code> customizes column name and mapping metadata such as nullability, length, precision, insertability, and updatability. These hints do not replace actual database constraints and migrations.</p>
 
 <h3>@JoinColumn</h3>
-<p>Specifies the foreign key column for relationships. Use case: entity relationships, foreign key mapping, association management.</p>
+<p><code>@JoinColumn</code> identifies the foreign-key column for an association. The side containing the join column is usually the owning side, which controls updates to the relationship.</p>
 
 <h3>@OneToMany/@ManyToOne/@ManyToMany/@OneToOne</h3>
-<p>Entity relationship mappings. Use case: database relationships, entity associations, relational mapping.</p>
+<p>JPA relationship annotations map entity associations and define ownership, fetch behavior, cascading, and orphan removal. Collections are usually lazy, and broad cascading or eager fetching can create unexpected writes and large query graphs.</p>
 
 <h3>@Query</h3>
-<p>Custom JPQL or native SQL queries in repositories. Use case: complex queries, custom database operations, performance optimization.</p>
+<p><code>@Query</code> defines JPQL or native SQL when method-name derivation is insufficient. Parameters should be bound rather than concatenated, and projections can avoid loading complete entities for read-only responses.</p>
 
 <h3>@NamedQuery</h3>
-<p>Named queries defined at the entity level. Use case: reusable queries, query organization, performance optimization.</p>
+<p><code>@NamedQuery</code> gives a JPQL query a reusable name and validates it when the persistence unit starts. Repository-level queries are often easier to keep near their usage unless several components share the same query.</p>
 
 <h3>@Modifying</h3>
-<p>Indicates a query modifies data (UPDATE/DELETE). Use case: data modification, bulk operations, non-select queries.</p>
+<p><code>@Modifying</code> marks a repository query as an update or delete operation. Bulk operations bypass normal entity tracking, so the persistence context may need to be cleared or refreshed to avoid stale managed objects.</p>
 
 <h3>Specification</h3>
-<p>Type-safe query building using the Criteria API. Use case: dynamic queries, search functionality, complex filtering.</p>
+<p>A <code>Specification</code> builds reusable predicates for dynamic JPA queries. Specifications combine well for optional filters, but complex reporting queries may be clearer with explicit projections or SQL.</p>
 
 <h3>Pageable</h3>
-<p>Pagination and sorting support for repository methods. Use case: large dataset handling, performance optimization, user experience.</p>
+<p><code>Pageable</code> carries page, size, and sort information into repository queries. <code>Page</code> also runs a count query, while <code>Slice</code> only checks whether more results exist and can be cheaper.</p>
 
 <h3>@EntityGraph</h3>
-<p>Controls the entity fetching strategy to avoid N+1 problems. Use case: performance optimization, lazy loading control, query optimization.</p>
+<p><code>@EntityGraph</code> selects associations to fetch for a repository operation without changing the entity’s default mapping. It helps avoid N+1 queries, but fetching multiple large collections can produce excessive rows.</p>
 
 <h3>N+1 Query Problem</h3>
 <p>Happens when fetching a list of parent entities lazily loads each one's related child collection with a
@@ -369,13 +368,13 @@ jwt.getClaimAsString("email"); // John's email</code></pre>
   becomes the single source of truth for who won the race.</p>
 
 <h3>@CreatedDate/@LastModifiedDate</h3>
-<p>Automatic auditing of creation/modification times. Use case: data auditing, change tracking, timestamp management.</p>
+<p><code>@CreatedDate</code> and <code>@LastModifiedDate</code> populate audit timestamps when JPA auditing is enabled. Database time and application time should use a consistent timezone and clock policy.</p>
 
 <h3>@CreatedBy/@LastModifiedBy</h3>
-<p>Automatic auditing of creation/modification users. Use case: user auditing, change tracking, accountability.</p>
+<p><code>@CreatedBy</code> and <code>@LastModifiedBy</code> populate actor information through an <code>AuditorAware</code> implementation. Background jobs need a defined system actor when no authenticated user exists.</p>
 
 <h3>@Version</h3>
-<p>Optimistic locking support for concurrent updates. Use case: concurrency control, data consistency, conflict resolution.</p>
+<p><code>@Version</code> adds an optimistic-lock value to updates. If another transaction changed the row first, the update count is zero and JPA reports a conflict instead of silently overwriting newer data.</p>
 
 <h3>OptimisticLockException</h3>
 <p>Thrown when a <code>@Version</code>-annotated entity is saved but its version number no longer matches the
@@ -400,22 +399,22 @@ jwt.getClaimAsString("email"); // John's email</code></pre>
 <h2>Spring Cache</h2>
 
 <h3>Spring Cache</h3>
-<p>Declarative caching abstraction. Use case: performance optimization, data caching, response time improvement.</p>
+<p>Spring Cache provides annotations and interfaces over cache providers such as Caffeine or Redis. Caching improves repeated reads but introduces staleness, invalidation, key design, serialization, and failure-handling concerns.</p>
 
 <h3>@Cacheable</h3>
-<p>Caches method return values. Use case: read-heavy operations, performance optimization, data caching.</p>
+<p><code>@Cacheable</code> checks the cache before invoking a method and stores the returned value on a miss. The key must include every input that affects the result, and self-invocation can bypass the proxy.</p>
 
 <h3>@CachePut</h3>
-<p>Updates the cache with a method return value. Use case: cache updates, data synchronization, cache management.</p>
+<p><code>@CachePut</code> always executes the method and stores its result in the cache. It is useful after a successful update when the returned object is the authoritative cached value.</p>
 
 <h3>@CacheEvict</h3>
-<p>Removes entries from the cache. Use case: cache invalidation, data consistency, memory management.</p>
+<p><code>@CacheEvict</code> removes one key or all entries. Eviction should happen only when the underlying write succeeds, and the key expression must match the one used when the value was cached.</p>
 
 <h3>@Caching</h3>
-<p>Combines multiple cache annotations. Use case: complex caching scenarios, multiple cache operations, advanced caching.</p>
+<p><code>@Caching</code> groups several cacheable, put, or evict operations on one method. It is useful when one write affects multiple keys or cache regions, but complex invalidation may be clearer in explicit service code.</p>
 
 <h3>CacheManager</h3>
-<p>Manages cache instances and operations. Use case: cache configuration, cache lifecycle, multi-cache management.</p>
+<p><code>CacheManager</code> locates named caches and adapts the configured provider to Spring’s cache abstraction. Provider-specific configuration still controls expiry, capacity, persistence, replication, and serialization.</p>
 
 <figure class="note-figure">
   <img src="assets/img/spring-redis-caching-config-flow-diagram.png" alt="Combined Spring and Redis diagram showing configuration flow, caching strategies, and Redis use cases">
@@ -451,16 +450,16 @@ jwt.getClaimAsString("email"); // John's email</code></pre>
 <h2>Spring Integration &amp; Messaging (Kafka/RabbitMQ)</h2>
 
 <h3>Spring Integration</h3>
-<p>Framework for enterprise integration patterns. Use case: system integration, message routing, data transformation.</p>
+<p>Spring Integration implements enterprise integration patterns through messages, channels, routers, transformers, filters, and adapters. It suits applications that need structured in-process integration flows between external systems.</p>
 
 <h3>@MessageEndpoint</h3>
-<p>Marks a class as a message-driven endpoint. Use case: asynchronous messaging, event processing, integration patterns.</p>
+<p><code>@MessageEndpoint</code> identifies a component that handles or transforms Spring Integration messages. It is a semantic specialization of <code>@Component</code>.</p>
 
 <h3>@ServiceActivator</h3>
-<p>Connects service methods to message channels. Use case: message processing, service integration, decoupled communication.</p>
+<p><code>@ServiceActivator</code> connects an input channel to a method that handles a message and may send a result to an output channel. Error channels and retry advice should be configured for failures that cannot be handled inline.</p>
 
 <h3>MessageChannel</h3>
-<p>Abstraction for message communication. Use case: asynchronous messaging, loose coupling, integration patterns.</p>
+<p>A <code>MessageChannel</code> connects message producers and consumers. Direct channels call consumers in the sender thread, while queue and executor-backed channels introduce buffering or asynchronous handoff.</p>
 
 <figure class="note-figure">
   <img src="assets/img/kafka-flow-detailed-table.png" alt="Combined Spring Kafka producer to consumer flow with brokers, partitions, consumer groups, offsets, ordering, retries, and dead-letter topics">
@@ -472,36 +471,44 @@ jwt.getClaimAsString("email"); // John's email</code></pre>
   <figcaption>RabbitMQ exchanges, bindings, and queues</figcaption>
 </figure>
 
+<h3>Saga Pattern: Orchestration vs Choreography</h3>
+<p>A saga coordinates a business transaction across multiple services through a sequence of local transactions. Orchestration uses a central coordinator to send commands and handle failures, which makes the workflow easier to follow but concentrates business logic in one place. Choreography lets services react to events without a central coordinator, which improves autonomy but makes the overall flow, cyclic dependencies, and failure handling harder to understand. Both approaches require idempotent handlers, durable messages, retries, and compensating actions because a distributed database rollback is not available.</p>
+
+<figure class="note-figure">
+  <img src="assets/img/saga-orchestration-vs-choreography.png" alt="Comparison of orchestration-based and choreography-based Saga patterns using order, payment, and shipping services" loading="lazy" decoding="async">
+  <figcaption>Saga pattern comparison: a central orchestrator coordinates commands and events, while choreography lets services react to one another's events.</figcaption>
+</figure>
+
 <h2>Spring Batch</h2>
 
 <h3>Spring Batch</h3>
-<p>Framework for batch processing applications. Use case: large data processing, ETL operations, scheduled jobs.</p>
+<p>Spring Batch provides restartable jobs, chunk processing, step execution, transaction boundaries, and metadata for large offline workloads. Jobs should be idempotent or restart-aware so a failure does not duplicate completed work.</p>
 
 <h3>@Job</h3>
-<p>Defines batch job configuration. Use case: batch processing, job scheduling, data processing workflows.</p>
+<p>A batch job is a named flow of steps identified by job parameters. Spring Batch stores execution metadata so the same job instance can be inspected, restarted, or prevented from running twice.</p>
 
 <h3>@Step</h3>
-<p>Defines individual steps within a batch job. Use case: processing stages, error handling, job organization.</p>
+<p>A step is one phase of a batch job and normally uses chunk processing or a tasklet. Each step defines its transaction, retry, skip, and restart behavior independently.</p>
 
 <h3>ItemReader/ItemProcessor/ItemWriter</h3>
-<p>Components for reading, processing, and writing batch data. Use case: ETL operations, data transformation, bulk processing.</p>
+<p><code>ItemReader</code> reads one item at a time, <code>ItemProcessor</code> transforms or filters it, and <code>ItemWriter</code> writes a chunk. Chunk size determines the transaction boundary and balances memory, throughput, and retry cost.</p>
 
 <h2>Spring Cloud</h2>
 
 <h3>Spring Cloud</h3>
-<p>Framework for distributed system patterns. Use case: microservices, cloud-native applications, distributed systems.</p>
+<p>Spring Cloud supplies integrations for distributed-system concerns such as external configuration, service discovery, gateways, declarative clients, and resilience. Only the modules needed by the architecture should be added.</p>
 
 <h3>@EnableEurekaClient</h3>
-<p>Enables service registration with Eureka. Use case: service discovery, microservices, load balancing.</p>
+<p>Eureka clients register service instances and discover other instances by logical service name. Modern Spring Cloud often enables the client through dependencies and configuration without requiring <code>@EnableEurekaClient</code>.</p>
 
 <h3>@EnableCircuitBreaker</h3>
-<p>Enables the circuit breaker pattern. Use case: fault tolerance, cascading failure prevention, resilience.</p>
+<p>A circuit breaker stops repeated calls to an unhealthy dependency and probes recovery after a wait period. Modern Spring Cloud uses supported implementations such as Resilience4j rather than the older <code>@EnableCircuitBreaker</code> style.</p>
 
 <h3>@FeignClient</h3>
-<p>Declarative HTTP client for service-to-service calls. Use case: microservice communication, REST client, service integration.</p>
+<p><code>@FeignClient</code> creates an HTTP client from an annotated interface. Timeouts, error decoding, authentication, observability, and bounded retries must be configured because the declarative interface does not remove network failure.</p>
 
 <h3>@LoadBalanced</h3>
-<p>Enables client-side load balancing for RestTemplate. Use case: service load balancing, microservices, fault tolerance.</p>
+<p><code>@LoadBalanced</code> customizes an HTTP client builder to resolve logical service names through Spring Cloud LoadBalancer. Load balancing distributes calls but does not replace timeouts, circuit breakers, or health-aware discovery.</p>
 
 <h3>Resilience4j: Rate Limiter, Retry, Circuit Breaker, and Bulkhead</h3>
 <p>Resilience4j protects an outbound dependency with independent policies. Apply them at the service boundary, keep retries bounded, retry only transient and idempotent operations, and provide a useful fallback or clear failure response. The configuration below gives the <code>creditService</code> dependency a rate limit, three attempts with backoff, a circuit that opens after a measured failure rate, and a concurrency cap.</p>
@@ -544,16 +551,16 @@ jwt.getClaimAsString("email"); // John's email</code></pre>
 <h2>Spring WebFlux (Reactive)</h2>
 
 <h3>Spring WebFlux</h3>
-<p>Reactive web framework for non-blocking applications. Use case: high-concurrency applications, reactive programming, streaming data.</p>
+<p>Spring WebFlux is a reactive web framework built around non-blocking I/O and Reactive Streams. It suits high-concurrency streaming or I/O-heavy workloads when the entire call path remains non-blocking. Blocking JDBC or file operations can exhaust event-loop threads.</p>
 
 <h3>@RestController (WebFlux)</h3>
-<p>Reactive REST controller. Use case: reactive APIs, non-blocking operations, high throughput.</p>
+<p>A WebFlux controller uses the same mapping annotations as MVC but returns reactive types such as <code>Mono</code> and <code>Flux</code>. The returned pipeline should remain lazy and avoid calling <code>block()</code> on event-loop threads.</p>
 
 <h3>Mono/Flux</h3>
-<p>Reactive types for 0-1 and 0-N asynchronous values. Use case: reactive programming, non-blocking operations, streaming data.</p>
+<p><code>Mono</code> represents zero or one asynchronous value, while <code>Flux</code> represents zero to many. They model completion, error, cancellation, and backpressure signals rather than eagerly containing values.</p>
 
 <h3>WebClient</h3>
-<p>Non-blocking HTTP client replacing RestTemplate. Use case: reactive HTTP calls, non-blocking communication, high performance.</p>
+<p><code>WebClient</code> is Spring’s fluent reactive HTTP client. Configure connection and response timeouts, map error statuses deliberately, and reuse a configured client instead of building one per request.</p>
 
 <h3>Important WebClient methods</h3>
 <div class="note-table-wrap">
@@ -595,33 +602,33 @@ jwt.getClaimAsString("email"); // John's email</code></pre>
 <h2>Async, Scheduling &amp; Events</h2>
 
 <h3>@Async</h3>
-<p>Enables asynchronous method execution. Use case: background processing, performance optimization, non-blocking operations.</p>
+<p><code>@Async</code> submits an eligible method call to a Spring executor and returns immediately through <code>void</code>, <code>Future</code>, or <code>CompletableFuture</code>. Calls must enter through the proxy, and transaction and security context do not automatically behave like the caller thread.</p>
 
 <h3>@EnableAsync</h3>
-<p>Enables asynchronous processing support. Use case: async configuration, thread pool management, performance optimization.</p>
+<p><code>@EnableAsync</code> activates proxy-based processing for <code>@Async</code>. Production applications should configure a bounded executor, meaningful thread names, rejection behavior, and uncaught exception handling.</p>
 
 <h3>@Scheduled</h3>
-<p>Declarative task scheduling. Use case: cron jobs, periodic tasks, background processing.</p>
+<p><code>@Scheduled</code> runs a method using a fixed delay, fixed rate, or cron expression. Scheduled work should be idempotent, observable, and protected against overlapping execution when multiple instances of the application run.</p>
 
 <h3>@EnableScheduling</h3>
-<p>Enables scheduled task support. Use case: task scheduling configuration, cron jobs, periodic execution.</p>
+<p><code>@EnableScheduling</code> activates processing of <code>@Scheduled</code> methods. A custom scheduler is needed when task concurrency, pool size, or shutdown behavior must be controlled.</p>
 
 <h3>@EventListener</h3>
-<p>Handles application events. Use case: event-driven programming, loose coupling, application events.</p>
+<p><code>@EventListener</code> invokes a method for matching application events. Listeners are synchronous by default and run in the publisher thread unless asynchronous execution is configured.</p>
 
 <h3>ApplicationEvent</h3>
-<p>Base class for custom application events. Use case: event publishing, decoupled communication, application messaging.</p>
+<p>Spring application events provide in-process communication between components. Modern events can be ordinary objects and do not need to extend <code>ApplicationEvent</code>. They are not a durable message broker and disappear if the process fails.</p>
 
 <h2>Transactions</h2>
 
 <h3>@Transactional</h3>
-<p>Declarative transaction management. Use case: data consistency, transaction boundaries, rollback management.</p>
+<p><code>@Transactional</code> defines a transaction boundary through Spring AOP. Runtime exceptions trigger rollback by default, checked exceptions do not unless configured, and the annotation is effective only when a call passes through the transactional proxy.</p>
 
 <h3>PlatformTransactionManager</h3>
-<p>Abstraction for transaction management. Use case: transaction handling, commit/rollback operations, transaction coordination.</p>
+<p><code>PlatformTransactionManager</code> is Spring’s abstraction for beginning, committing, and rolling back transactions. Different implementations integrate JDBC, JPA, or other transaction resources behind the same programming model.</p>
 
 <h3>Transaction Propagation</h3>
-<p>@Transactional propagation defines how Spring should handle transactions when a method is called within another transaction.</p>
+<p>Transaction propagation defines how a transactional method behaves when a transaction already exists. <code>REQUIRED</code> joins or creates one, <code>REQUIRES_NEW</code> suspends the caller and starts another, <code>NESTED</code> uses a savepoint when supported, and the remaining modes require, avoid, or reject an existing transaction.</p>
 
 <h3>When @Transactional Works</h3>
 <p>@Transactional only takes effect when the method is public, it is called via the Spring proxy (i.e. from a different bean, not a self-invocation), the bean itself is Spring-managed, and the thrown exception type is one that supports rollback.</p>
@@ -698,19 +705,19 @@ jwt.getClaimAsString("email"); // John's email</code></pre>
 <h2>Observability</h2>
 
 <h3>Micrometer &amp; Telemetry</h3>
-<p>Collects application metrics data for downstream monitoring systems. Use case: instrumenting Spring applications for observability.</p>
+<p>Micrometer provides a vendor-neutral API for counters, timers, gauges, and distribution summaries, while Micrometer Tracing handles trace and span context. Metric names and tags must remain bounded to avoid high-cardinality cost.</p>
 
 <h3>Sleuth, Zipkin, Jaeger</h3>
-<p>Trace requests across distributed services. Use case: distributed tracing, latency analysis across microservices.</p>
+<p>Distributed tracing follows a request across service boundaries using trace and span identifiers. Modern Spring Boot uses Micrometer Tracing; Zipkin and Jaeger are backends or ecosystems for collecting and exploring traces.</p>
 
 <h3>Prometheus &amp; Grafana</h3>
-<p>Metrics collection and dashboards. Use case: visualizing application and infrastructure metrics.</p>
+<p>Prometheus scrapes and stores time-series metrics, while Grafana queries data sources and builds dashboards and alerts. Dashboards should connect service-level indicators to user impact rather than show only host utilization.</p>
 
 <h3>ELK &amp; Splunk</h3>
-<p>Logs aggregation and search. Use case: centralized log search and analysis.</p>
+<p>ELK and Splunk centralize, index, and search logs from many instances. Structured fields, timestamps, service names, trace IDs, and controlled retention make logs useful without exposing secrets.</p>
 
 <h3>Dynatrace, Datadog</h3>
-<p>All-in-one observability solutions. Use case: combined metrics, tracing, and logging in a single platform.</p>
+<p>Dynatrace and Datadog combine infrastructure monitoring, application performance data, metrics, traces, logs, dashboards, and alerts. Instrumentation quality and sensible sampling still determine whether the platform provides useful evidence.</p>
 
 
 <h2>Spring Boot production readiness</h2>
