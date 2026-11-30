@@ -399,7 +399,7 @@ jwt.getClaimAsString("email"); // John's email</code></pre>
 <h2>Spring Cache</h2>
 
 <h3>Spring Cache</h3>
-<p>Spring Cache provides annotations and interfaces over cache providers such as Caffeine or Redis. Caching improves repeated reads but introduces staleness, invalidation, key design, serialization, and failure-handling concerns. If Redis is used only as a cache, short timeouts and a database fallback may be acceptable only when concurrency limits protect the database from a cache stampede. Sessions, distributed locks, and rate limits may require fail-closed behavior or managed failover because bypassing Redis could break correctness or security.</p>
+<p>Spring Cache provides annotations and interfaces over cache providers such as Caffeine or Redis. Caching improves repeated reads but introduces staleness, invalidation, key design, serialization, and failure-handling concerns. Cache performance depends on hit ratio, key cardinality, value size, serialization cost, eviction policy, TTL, and backend latency. If Redis is used only as a cache, short timeouts and a database fallback may be acceptable only when concurrency limits protect the database from a cache stampede. Sessions, distributed locks, and rate limits may require fail-closed behavior or managed failover because bypassing Redis could break correctness or security.</p>
 
 <h3>@Cacheable</h3>
 <p><code>@Cacheable</code> checks the cache before invoking a method and stores the returned value on a miss. The key must include every input that affects the result, and self-invocation can bypass the proxy.</p>
@@ -714,7 +714,7 @@ jwt.getClaimAsString("email"); // John's email</code></pre>
 <p>Prometheus scrapes and stores time-series metrics, while Grafana queries data sources and builds dashboards and alerts. Dashboards should connect service-level indicators to user impact rather than show only host utilization.</p>
 
 <h3>ELK &amp; Splunk</h3>
-<p>ELK and Splunk centralize, index, and search logs from many instances. Structured fields, timestamps, service names, trace IDs, and controlled retention make logs useful without exposing secrets.</p>
+<p>ELK and Splunk centralize, index, and search logs from many instances. Structured fields, timestamps, service names, trace IDs, and controlled retention make logs useful without exposing secrets. Excessive synchronous logging can increase CPU, allocation, disk, network, and ingestion pressure, so use appropriate levels, sampling, asynchronous appenders where safe, and alerts based on error rate rather than logging every normal event.</p>
 
 <h3>Dynatrace, Datadog</h3>
 <p>Dynatrace and Datadog combine infrastructure monitoring, application performance data, metrics, traces, logs, dashboards, and alerts. Instrumentation quality and sensible sampling still determine whether the platform provides useful evidence.</p>

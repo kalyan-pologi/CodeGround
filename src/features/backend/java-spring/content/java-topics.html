@@ -506,10 +506,10 @@ String status = root.path("status").asText();</code></pre>
   <h2>Concurrency &amp; Multithreading</h2>
 
   <h3>Multithreading</h3>
-  <p>Multithreading lets multiple threads make progress within one process. It can improve throughput for independent or blocking work, but shared mutable state introduces visibility, ordering, and atomicity problems. More threads do not automatically make CPU-bound work faster.</p>
+  <p>Multithreading lets multiple threads make progress within one process. It can improve throughput for independent or blocking work, but shared mutable state introduces visibility, ordering, and atomicity problems. More threads do not automatically make CPU-bound work faster. Watch for thread starvation, excessive thread creation, thread-pool exhaustion, application hangs, and resource exhaustion when many concurrent API calls share the same database, HTTP client, or executor.</p>
 
   <h3>Synchronization</h3>
-  <p>Synchronization coordinates access to shared mutable state. A synchronized block provides mutual exclusion and establishes memory visibility between threads. Keep the protected section small and use the same lock consistently.</p>
+  <p>Synchronization coordinates access to shared mutable state. A synchronized block provides mutual exclusion and establishes memory visibility between threads. Keep the protected section small and use the same lock consistently. Livelock is different from deadlock: threads remain active but repeatedly change state without making progress. Thread starvation occurs when a thread rarely receives CPU time or a lock, so fairness, bounded critical sections, and observability matter.</p>
 
   <p>The Java Memory Model defines when one thread is guaranteed to observe another thread's writes. A happens-before relationship provides visibility and ordering. Important examples include monitor unlock followed by a later lock of the same monitor, volatile write followed by a later read, actions before <code>Thread.start()</code>, and thread actions observed after a successful <code>Thread.join()</code>. Objects can be safely published through static initialization, synchronization, a volatile reference, thread-safe collections, or properly constructed immutable objects with final fields. Publishing a mutable object safely does not make its later mutations thread-safe, and <code>this</code> should not escape during construction.</p>
 
@@ -561,7 +561,7 @@ public void updateBalance(BigDecimal amount) {
   <p>For timed acquisition, store the result of <code>tryLock()</code> and enter <code>finally</code> only after it returns <code>true</code>. This prevents releasing a lock that the current thread never acquired.</p>
 
   <h3>Volatile Keyword</h3>
-  <p><code>volatile</code> makes writes to a variable visible to other threads and prevents certain reorderings. It does not make compound operations such as <code>count++</code> atomic, so counters need an atomic type or locking.</p>
+  <p><code>volatile</code> makes writes to a variable visible to other threads and prevents certain reorderings. It does not make compound operations such as <code>count++</code> atomic, so counters need an atomic type or locking. A <code>ThreadLocal</code> provides per-thread state, but pooled threads can retain large values or user data after a request unless <code>remove()</code> is called in cleanup. Prefer method-local or immutable state when possible.</p>
   <pre><code>class Worker implements Runnable {
     private volatile boolean running = true;
 
@@ -696,7 +696,7 @@ try {
   </figure>
 
   <h3>Memory Management</h3>
-  <p>Objects usually live on the heap, while each thread has stack frames for method calls and local execution state. Class metadata lives in metaspace, and compiled machine code uses the code cache. Knowing which area is exhausted helps diagnose the correct memory problem.</p>
+  <p>Objects usually live on the heap, while each thread has stack frames for method calls and local execution state. Class metadata lives in metaspace, compiled machine code uses the code cache, and direct buffers and native thread stacks use native memory outside the Java heap. Knowing which area is exhausted helps diagnose the correct memory problem. Excessive object creation, unbounded collections, unbounded caches, and retained <code>ThreadLocal</code> values can increase allocation and memory pressure even when heap code looks correct.</p>
 
   <figure class="note-figure">
     <img src="assets/img/java-stack-frame-method-execution.png" alt="Java stack frame diagram showing frame metadata, operand stack, and local variable array">
@@ -709,10 +709,10 @@ try {
   </figure>
 
   <h3>OutOfMemoryError</h3>
-  <p><code>OutOfMemoryError</code> means the JVM cannot allocate memory in a required area. The message may identify heap, metaspace, direct buffer, or native thread exhaustion. Diagnosis starts with the exact message, memory limits, heap or native-memory evidence, and the allocation pattern.</p>
+  <p><code>OutOfMemoryError</code> means the JVM cannot allocate memory in a required area. The message may identify Java heap, metaspace, direct buffer, or native thread exhaustion. Diagnosis starts with the exact message, container memory limit, heap or native-memory evidence, and allocation pattern. Heap sizing, <code>-Xms</code>, <code>-Xmx</code>, metaspace limits, direct-memory limits, and thread stack size should be tuned from workload evidence rather than increased blindly.</p>
 
   <h3>Memory Leaks</h3>
-  <p>A Java memory leak occurs when objects are no longer useful but remain reachable through caches, listeners, thread locals, static collections, or other references. Heap dumps and retained-size analysis help find the GC-root path keeping them alive.</p>
+  <p>A Java memory leak occurs when objects are no longer useful but remain reachable through caches, listeners, thread locals, static collections, unbounded collections, or other references. Heap dumps and retained-size analysis help find the GC-root path keeping them alive. A Spring Boot leak often involves singleton state, caches without an eviction policy, scheduled tasks, executor threads, listeners, or a <code>ThreadLocal</code> that is not cleared.</p>
 
   <p>Common leak symptoms include steadily increasing old-generation usage after full GC, rising pause time, declining throughput, container memory growth, and eventual <code>OutOfMemoryError</code>. Capture a heap dump near failure, compare class histograms or multiple dumps, sort by retained size, and trace suspicious objects to their GC roots with Eclipse MAT, VisualVM, Java Mission Control, or another profiler. In Spring Boot, inspect unbounded caches, static collections, listeners, schedulers, executors, <code>ThreadLocal</code> values, HTTP response buffering, and application-context retention. Frequent GC can result from a small heap, high allocation rate, large temporary objects, undersized young generation, or retained objects. Fix the allocation or retention cause before increasing heap size.</p>
 
@@ -796,7 +796,7 @@ try {
   <p>Reflection inspects and invokes classes, constructors, methods, and fields at runtime. Frameworks use it for dependency injection and serialization, but it weakens compile-time safety, can bypass encapsulation, and should be isolated behind clear infrastructure code.</p>
 
   <h3>JDBC</h3>
-  <p>JDBC is Java’s low-level API for database connections, prepared statements, result sets, and transactions. Use parameterized statements to prevent SQL injection, close resources with try-with-resources, and use a connection pool instead of opening a new physical connection for every operation. Pool exhaustion appears as high active connections, pending borrowers, and rising acquisition time. Check slow queries, missing indexes, long transactions, lock waits, concurrency, and pool size relative to database limits before increasing capacity. HikariCP leak-detection traces can identify connections held too long, although a warning may also indicate a legitimately slow transaction.</p>
+  <p>JDBC is Java’s low-level API for database connections, prepared statements, result sets, and transactions. Use parameterized statements to prevent SQL injection, close resources with try-with-resources, and use a connection pool instead of opening a new physical connection for every operation. Pool exhaustion appears as high active connections, pending borrowers, and rising acquisition time. Check slow queries, missing or inefficient indexes, database CPU and memory, lock contention, database deadlocks, long transactions, isolation level, timeouts, excessive connections across multiple service instances, and pool size relative to database limits before increasing capacity. HikariCP leak-detection traces can identify connections held too long, although a warning may also indicate a legitimately slow transaction. Use keyset pagination or bounded page sizes for very large datasets instead of loading everything into memory.</p>
 
   <h3>Hibernate/JPA</h3>
   <p>JPA defines the persistence API, while Hibernate is a common implementation. Entities are tracked in a persistence context, and changes can be flushed automatically inside a transaction. Fetch strategy, query count, transaction boundaries, and entity equality need deliberate design. An N+1 problem occurs when one parent query causes one additional query per row. Confirm it with SQL logs and query counts, then use a targeted fetch join, entity graph, batch fetching, or projection without loading an unnecessarily large object graph.</p>
