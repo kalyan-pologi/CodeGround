@@ -810,6 +810,31 @@ try {
   <h3>Logging</h3>
   <p>Logging records application events for debugging and operations. Use structured fields, appropriate levels, correlation IDs, and parameterized messages. Avoid logging secrets, personal data, or the same exception repeatedly at multiple layers. For an HTTP 500, follow the correlation ID to the first relevant application frame and root cause, reproduce with sanitized input, and check recent code or configuration changes. When behavior differs between local and production, compare profiles, environment variables, secrets, file paths, network rules, DNS, TLS, migrations, dependency versions, time zones, permissions, and resource limits. Stabilize a failed deployment through rollback or traffic removal before making one evidence-based correction at a time.</p>
 
+  <figure class="note-figure">
+    <img src="assets/img/java-concurrency-production-cheatsheet.png" alt="Java concurrency troubleshooting, diagnosis, fixes, and examples cheat sheet" loading="lazy" decoding="async">
+    <figcaption>Java concurrency problems, diagnosis, and production fixes.</figcaption>
+  </figure>
+
+  <figure class="note-figure">
+    <img src="assets/img/java-memory-management-gc-cheatsheet.png" alt="Java memory management and garbage collection troubleshooting, metrics, and fixes cheat sheet" loading="lazy" decoding="async">
+    <figcaption>Java memory management and garbage collection troubleshooting guide.</figcaption>
+  </figure>
+
+  <figure class="note-figure">
+    <img src="assets/img/java-production-troubleshooting-performance-cheatsheet.png" alt="Java production troubleshooting and performance diagnosis, fixes, and examples cheat sheet" loading="lazy" decoding="async">
+    <figcaption>Production troubleshooting and performance reference for Java services.</figcaption>
+  </figure>
+
+  <figure class="note-figure">
+    <img src="assets/img/java-database-connection-management-cheatsheet.png" alt="Java database and connection management troubleshooting, metrics, and fixes cheat sheet" loading="lazy" decoding="async">
+    <figcaption>Database and connection management troubleshooting guide.</figcaption>
+  </figure>
+
+  <figure class="note-figure">
+    <img src="assets/img/java-master-production-troubleshooting-cheatsheet.png" alt="Master Java production troubleshooting cheat sheet with tools, metrics, and decision flow" loading="lazy" decoding="async">
+    <figcaption>Master production troubleshooting cheat sheet.</figcaption>
+  </figure>
+
   <h3>Documentation (JavaDoc)</h3>
   <p>JavaDoc documents public types and APIs and can generate browsable reference pages. Good documentation explains the contract, parameters, return value, exceptions, and important behavior that the type system cannot express.</p>
 
