@@ -50,48 +50,7 @@ const notesByRepo = catalog.reduce((map, note) => {
   if (!map.has(note.repo)) map.set(note.repo, []);
   map.get(note.repo).push(note); return map;
 }, new Map());
-const searchIndex = catalog.filter(note => note.id !== 'behavioral-questions').map(note => ({ note, text: `${note.title} ${note.id} ${note.repo}`.toLowerCase() }));
-const movedBehavioralTitles = [
-  'Why are you looking for a new opportunity?',
-  'Why do you want to join this company?',
-  'How do you design a RESTful API?',
-  'What does your day-to-day work look like?',
-  'What do you expect from your next role?',
-  'Explain your Agile/Scrum sprint flow.',
-  'How do you handle changing requirements during a sprint?',
-  'Explain the process from coding locally to deploying to production.',
-  'How does your team perform code reviews?',
-  'How do you deploy your application?',
-  'What do you monitor after a production deployment?',
-  'What do you do if a deployment fails?',
-  'How do you rollback a production release?',
-  'What is SDLC, and what are its main phases?'
-];
-const existingBehavioralQuestions = catalog
-  .filter(note => note.repo === 'interview' && /^behavioral-\d{2}$/.test(note.id))
-  .sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
-const movedBehavioralQuestions = movedBehavioralTitles.map((title, index) => ({
-  repo: 'interview', id: `behavioral-extra-${String(index + 1).padStart(2, '0')}`, title,
-  file: 'features/home/project-stories/content/behavioral-questions.html', sourceQuestion: index + 7
-}));
-const behavioralQuestions = [...movedBehavioralQuestions, ...existingBehavioralQuestions];
-let movedBehavioralContentPromise;
-function loadMovedBehavioralContent() {
-  movedBehavioralContentPromise ??= (async () => {
-    const sourceHtml = await loadNoteContent({ repo: 'interview', id: 'behavioral-questions', file: 'features/home/project-stories/content/behavioral-questions.html' });
-    const sourceDoc = new DOMParser().parseFromString(sourceHtml, 'text/html');
-    const content = new Map();
-    [...sourceDoc.querySelectorAll('h2')].forEach(heading => {
-      const match = heading.textContent.trim().match(/^(\d+)\./);
-      if (!match || Number(match[1]) < 7) return;
-      const answerNodes = [];
-      for (let sibling = heading.nextElementSibling; sibling && sibling.tagName !== 'H2'; sibling = sibling.nextElementSibling) answerNodes.push(sibling.outerHTML);
-      content.set(Number(match[1]), { title: heading.textContent.replace(/^\d+\.\s*/, '').trim(), html: answerNodes.join('') });
-    });
-    return content;
-  })();
-  return movedBehavioralContentPromise;
-}
+const searchIndex = catalog.map(note => ({ note, text: `${note.title} ${note.id} ${note.repo}`.toLowerCase() }));
 const libraryNavigation = {};
 const navigationRequests = new Map();
 const openGroups = new Set();
@@ -236,7 +195,7 @@ function renderDropdown(tab, activeId) {
     const notes = notesByRepo.get(tab) || [];
     sections = [['Getting started', ['home']], ['Topics', notes.filter(note => note.id !== 'home' && !note.id.startsWith('q-')).map(note => note.id)], ['Design questions', notes.filter(note => note.id.startsWith('q-')).map(note => note.id)]];
   }
-  topicContent.innerHTML = (sections || []).filter(([, ids]) => ids.length).map(([title, ids, nested]) => `<section class="side-section"><h2 class="side-section-title">${escape(title)}</h2><div class="topic-list">${ids.map(link).join('')}${nested ? subgroup(nested.title, nested.ids, `${tab}:behavioral-questions`) : ''}</div></section>`).join('');
+  topicContent.innerHTML = (sections || []).filter(([, ids]) => ids.length).map(([title, ids]) => `<section class="side-section"><h2 class="side-section-title">${escape(title)}</h2><div class="topic-list">${ids.map(link).join('')}</div></section>`).join('');
   topicContent.querySelectorAll('[data-group]').forEach(detail => detail.addEventListener('toggle', () => { detail.open ? openGroups.add(detail.dataset.group) : openGroups.delete(detail.dataset.group); }));
 }
 function dashboard() {
@@ -246,30 +205,16 @@ function dashboard() {
     }).join('')}</div></div>`;
 }
 async function showNote(repo, id, version) {
-  const movedQuestion = movedBehavioralQuestions.find(question => question.id === id);
-  const note = getNote(repo, id) || movedQuestion;
+  const note = getNote(repo, id);
   if (!note) { main.innerHTML = '<div class="error"><h1>Note not found</h1><a href="#home">Return home</a></div>'; return; }
-  const behavioralQuestion = repo === 'interview' && (/^behavioral-\d{2}$/.test(id) || Boolean(movedQuestion));
-  const behavioralIndex = behavioralQuestions.findIndex(question => question.id === id);
   main.innerHTML = '<div class="loading" role="status">Loading your notes…</div>';
   try {
-    let html = movedQuestion ? '' : await loadNoteContent(note);
+    const html = await loadNoteContent(note);
     if (version !== routeVersion) return;
-    if (movedQuestion) {
-      const movedContent = await loadMovedBehavioralContent();
-      const answer = movedContent.get(movedQuestion.sourceQuestion);
-      if (answer) {
-        html = `<div class="section-header"><div class="tag">Behavioral</div><h1>🗣️ ${escape(answer.title)}</h1><p>Behavioral question ${behavioralIndex + 1} of ${behavioralQuestions.length}.</p></div><div class="note-body behavioral-migrated-answer">${answer.html}</div>`;
-      }
-    }
     const awsPage = repo === 'aws' || (repo === 'interview' && id === 'aws');
     const awsSidebar = awsPage ? `<nav class="aws-sidebar" aria-label="AWS services"><div class="aws-sidebar-heading">AWS learning path</div><a href="#devops/interview/aws" ${repo === 'interview' ? 'aria-current="page"' : ''}><span class="aws-step">⌂</span>Overview</a>${featureCatalog.aws.map((service, index) => `<a href="#devops/aws/${service}" ${service === id && repo === 'aws' ? 'aria-current="page"' : ''}><span class="aws-step">${String(index + 1).padStart(2, '0')}</span>${escape(getNote('aws', service)?.title || service)}</a>`).join('')}</nav>` : '';
-    const behavioralSidebar = behavioralQuestion ? `<aside class="behavioral-sidebar" aria-label="Behavioral interview questions"><div class="behavioral-sidebar-heading">Behavioral questions</div><label class="behavioral-sidebar-search"><input type="search" placeholder="Search questions" aria-label="Search behavioral questions"></label><div class="behavioral-sidebar-list">${behavioralQuestions.map((question, index) => `<a href="${noteRoute(question)}" class="behavioral-sidebar-link" ${question.id === id ? 'aria-current="page"' : ''}><span class="behavioral-sidebar-dot" aria-hidden="true"></span><span class="behavioral-sidebar-title">${index + 1}. ${escape(question.title.replace(/^ðŸ—£ï¸\s*/, ''))}</span></a>`).join('')}</div></aside>` : '';
-    const previousBehavioral = behavioralQuestions[behavioralIndex - 1];
-    const nextBehavioral = behavioralQuestions[behavioralIndex + 1];
-    const readerLabel = behavioralQuestion ? 'Home / Behavioral questions' : (awsPage ? 'DevOps / AWS' : `${escape(tabs[slugs.indexOf(tabFor(note))])} / ${escape(note.title)}`);
-    const behavioralNav = behavioralQuestion ? `<nav class="behavioral-question-nav" aria-label="Behavioral question navigation"><a class="behavioral-question-nav-button" href="${previousBehavioral ? noteRoute(previousBehavioral) : '#'}" ${previousBehavioral ? '' : 'aria-disabled="true" tabindex="-1"'}>← Previous</a><span>${behavioralIndex + 1} of ${behavioralQuestions.length}</span><a class="behavioral-question-nav-button" href="${nextBehavioral ? noteRoute(nextBehavioral) : '#'}" ${nextBehavioral ? '' : 'aria-disabled="true" tabindex="-1"'}>Next →</a></nav>` : '';
-    main.innerHTML = `<div class="reader ${awsPage ? 'aws-reader' : ''} ${behavioralQuestion ? 'behavioral-reader' : ''}">${awsSidebar}${behavioralSidebar}<div class="reader-content"><div class="reader-bar"><span>${readerLabel}</span>${behavioralNav}</div><iframe class="note-frame" data-note="${escape(`${repo}/${id}`)}" title="${escape(note.title)}"></iframe></div></div>`;
+    const readerLabel = awsPage ? 'DevOps / AWS' : `${escape(tabs[slugs.indexOf(tabFor(note))])} / ${escape(note.title)}`;
+    main.innerHTML = `<div class="reader ${awsPage ? 'aws-reader' : ''}">${awsSidebar}<div class="reader-content"><div class="reader-bar"><span>${readerLabel}</span></div><iframe class="note-frame" data-note="${escape(`${repo}/${id}`)}" title="${escape(note.title)}"></iframe></div></div>`;
     const base = new URL(import.meta.env.BASE_URL, location.href).href;
     const libraryStyles = repo === 'sd' ? systemDesignStyles : repo === 'genai' ? genaiStyles : interviewLibraryStyles;
     const frame = main.querySelector('iframe');
@@ -297,23 +242,12 @@ async function showNote(repo, id, version) {
           if (version === routeVersion && frame.contentDocument === doc) mountReactInterviewQuestionDrawer(doc);
         });
       }
-      if (id === 'behavioral-index') {
-        const section = doc.querySelector('.section');
-        if (section) {
-          section.className = 'behavioral-home';
-          section.innerHTML = `<header class="behavioral-home-header"><div><p class="behavioral-home-eyebrow">Behavioral interview preparation</p><h1>Behavioral Questions</h1><p>Choose a question to review its story and follow-up questions.</p></div><span class="behavioral-home-total">${behavioralQuestions.length} questions</span></header><div class="behavioral-home-toolbar"><input type="search" aria-label="Search behavioral questions" placeholder="Search by question"><span class="behavioral-home-shown">${behavioralQuestions.length} shown</span></div><div class="behavioral-home-columns" aria-hidden="true"><span>#</span><span>Question</span></div><ol class="behavioral-home-list">${behavioralQuestions.map((question, index) => `<li><a href="#${question.id}"><span class="behavioral-home-number">${index + 1}</span><span><strong>${escape(question.title.replace(/^ðŸ—£ï¸\s*/, ''))}</strong></span></a></li>`).join('')}</ol>`;
-          const input = section.querySelector('input');
-          const shown = section.querySelector('.behavioral-home-shown');
-          const items = [...section.querySelectorAll('.behavioral-home-list li')];
-          input.addEventListener('input', () => { const query = input.value.trim().toLowerCase(); let count = 0; items.forEach(item => { const visible = !query || item.textContent.toLowerCase().includes(query); item.hidden = !visible; if (visible) count += 1; }); shown.textContent = `${count} shown`; });
-        }
-      }
       doc.addEventListener('click', event => {
         const link = event.target.closest('a');
         if (!link) return;
         const href = link.getAttribute('href') || '';
         const hash = href.startsWith('#') ? href.slice(1) : '';
-        const targetNote = getNote(repo, hash) || movedBehavioralQuestions.find(question => question.id === hash);
+        const targetNote = getNote(repo, hash);
         if (awsPage && hash && getNote('aws', hash)) { event.preventDefault(); location.hash = noteRoute(getNote('aws', hash)); }
         else if (targetNote) { event.preventDefault(); location.hash = noteRoute(targetNote); }
         else if (hash) {
@@ -323,16 +257,6 @@ async function showNote(repo, id, version) {
       });
     };
     frame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="${base}"><style>${libraryStyles}</style><style>${readerStyles}</style>${awsPage ? `<style>${awsStyles}</style>` : ''}</head><body><main id="main"><div class="section active ${awsPage ? 'aws-lesson' : ''}">${html}</div></main></body></html>`;
-    if (behavioralQuestion) {
-      const input = main.querySelector('.behavioral-sidebar-search input');
-      const links = [...main.querySelectorAll('.behavioral-sidebar-link')];
-      input?.addEventListener('input', () => {
-        const query = input.value.trim().toLowerCase();
-        links.forEach(link => { link.hidden = Boolean(query && !link.textContent.toLowerCase().includes(query)); });
-      });
-      const activeLink = main.querySelector('.behavioral-sidebar-link[aria-current="page"]');
-      if (activeLink) requestAnimationFrame(() => activeLink.scrollIntoView({ block: 'center', inline: 'nearest' }));
-    }
   } catch (error) {
     if (version === routeVersion) main.innerHTML = `<div class="error">${escape(error.message)} <a href="#home">Return home</a></div>`;
   }

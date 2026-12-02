@@ -1,33 +1,72 @@
 <div class="section-header">
   <div class="tag">Behavioral</div>
-  <h1>🗣️ Behavioral Questions</h1>
-  <p>Choose a behavioral interview question to review its story and follow-up questions.</p>
+  <h1>Behavioral Questions</h1>
 </div>
-
 <div class="note-body">
-  <div class="question-list">
-    <h2>20 Questions</h2>
+  <div class="story-block" id="question-1">
+    <h3>1. Why are you looking for a new opportunity?</h3>
+    <p>I've learned a lot in my recent role, especially because I had the opportunity to work on backend architecture, caching, real-time communication, external integrations, and production issues rather than only small development tasks. At this stage, I'm looking for a longer-term opportunity where I can continue building on that experience and take more ownership of larger backend systems. I want to work in an environment where Java and Spring Boot are core technologies and where I can contribute to distributed systems, APIs, messaging, cloud infrastructure, and performance-related problems. I'm also looking for a team where I can learn from strong engineers and gradually become more involved in architecture and technical decisions. So the main reason for my search is career growth and finding a role where my backend experience aligns well with the problems the team is solving.</p>
+  </div>
+  <div class="story-block" id="question-2">
+    <h3>2. Why do you want to join this company?</h3>
+    <p>What interests me about this opportunity is that the role seems closely aligned with the type of engineering work I've been doing and want to continue doing. My background is mainly in Java, Spring Boot, REST APIs, Kafka, caching, databases, and distributed systems, so I feel I could contribute relatively quickly. At the same time, I'm looking at more than just the technology stack. I'm interested in understanding the product, the scale of the system, and the engineering problems the team is solving. I like roles where developers have ownership beyond simply completing tickets and can participate in design, testing, deployment, and production support. From what I understand about this position, there seems to be a good combination of hands-on backend development and opportunities to solve real production problems, which is the direction I want to continue growing in.</p>
+  </div>
+  <div class="story-block" id="question-3">
+    <h3>3. How do you design a RESTful API?</h3>
+    <p>When I design a REST API, I first understand the business use case and identify the main resources and operations. For example, in my recent real-estate project, we had appraisal and property resources, so I would define endpoints around those resources rather than around actions. Then I decide the request and response models, HTTP methods, status codes, validation rules, and error responses. I usually keep controllers lightweight and put the business logic in the service layer, with repositories handling database operations. I also think about security using OAuth2 or JWT, input validation, pagination, and idempotency where duplicate requests could cause problems. For external integrations, I consider timeouts, retries, circuit breakers, and caching. Once implemented, I write unit and integration tests and validate different scenarios through Postman. Finally, I add proper logging and monitoring so production issues can be traced quickly.</p>
+  </div>
+  <div class="story-block" id="question-4">
+    <h3>4. What does your day-to-day work look like?</h3>
+    <p>My day normally starts with our stand-up, where I give an update on what I completed, what I'm working on, and whether I have any blockers. After that, most of my time is spent working on sprint stories or production issues. For a new feature, I usually review the requirements, understand the existing code flow, and discuss any unclear design decisions with the team before implementing it. I work mainly with Java and Spring Boot, so that could involve developing APIs, database changes, messaging work on Azure Service Bus, caching, or external service integration. I also write unit and integration tests and test APIs through Postman. Once my changes are ready, I create a pull request and address code-review comments. I also review teammates' PRs. Depending on the day, I may troubleshoot production logs, discuss requirements with product or QA, or support a deployment.</p>
+  </div>
+  <div class="story-block" id="question-5">
+    <h3>5. What do you expect from your next role?</h3>
+    <p>In my next role, I'm looking for an environment where I can continue working on backend and distributed systems while taking more ownership of features from design through production. I enjoy Java and Spring Boot development, especially problems involving APIs, messaging, caching, concurrency, and system performance. At the same time, I don't want to focus only on writing code from assigned tickets. I want to understand why we are building something, participate in design discussions, work closely with experienced engineers, and see how the system behaves in production. I'm also interested in teams that follow good engineering practices such as code reviews, automated testing, CI/CD, observability, and knowledge sharing. Ultimately, I'm looking for a role where I can contribute with my current backend experience while continuing to grow in system design, cloud technologies, and building reliable production systems.</p>
+  </div>
+  <div class="story-block" id="question-6">
+    <h3>6. Explain your Agile/Scrum sprint flow.</h3>
+    <p>We generally work in two-week sprints. Before the sprint starts, we have refinement sessions where the team reviews upcoming stories, clarifies requirements, discusses technical dependencies, and estimates the work. During sprint planning, we decide which stories we can realistically complete based on team capacity and priority. Each day we have a short stand-up where we discuss what we completed, what we're working on, and any blockers. Once I pick up a story, I develop it locally, add unit or integration tests, test the functionality, and create a pull request. After code review and approval, the changes move through our CI/CD pipeline into the appropriate environment, where QA validates them. We also track progress throughout the sprint and discuss blockers early rather than waiting until the end. At the end, we have a sprint review or demo and a retrospective to discuss what went well and what we can improve.</p>
+  </div>
+  <div class="story-block" id="question-7">
+    <h3>7. How do you handle changing requirements during a sprint?</h3>
+    <p>First, I try to understand whether it is a small clarification or a significant scope change. If it's something minor that doesn't affect the estimate or design much, we can usually incorporate it into the existing story. But if the change significantly affects the API contract, database model, architecture, or amount of work, I discuss it with the product owner and team rather than silently expanding the story. We look at the priority and determine whether something else should come out of the sprint, whether the story should be split, or whether the new requirement should become a separate story for the next sprint. From the development side, I also explain the technical impact so the business understands the tradeoff. The important thing for me is to stay flexible without losing control of scope. Agile allows requirements to change, but those changes should still be visible and communicated to the whole team.</p>
+  </div>
+  <div class="story-block" id="question-8">
+    <h3>8. Explain the process from coding locally to deploying to production.</h3>
+    <p>Once I understand the story, I create a feature branch and implement the change locally. I run the application and test the main scenarios, then add or update unit and integration tests. I also use Postman when I'm working with APIs. Before pushing, I make sure the build passes and there are no obvious code-quality issues. Then I push the branch and create a pull request. Another developer reviews the code, and I address any comments before it is approved and merged. From there, our CI/CD pipeline builds the application, runs automated tests and quality checks, and creates the deployment artifact or Docker image. The change is first deployed to a lower environment where QA performs validation. After approval, the same version is promoted toward production according to our release process. After deployment, we verify health checks and monitor logs, error rates, response times, and other important metrics.</p>
+  </div>
+  <div class="story-block" id="question-9">
+    <h3>9. How does your team perform code reviews?</h3>
+    <p>When I finish a story, I create a pull request with a clear description of what changed, why it was needed, and anything specific the reviewer should pay attention to. During the review, we look beyond whether the code simply works. We check readability, naming, business logic, error handling, security, database impact, concurrency issues, test coverage, and whether the solution fits the existing architecture. For API changes, we also check whether the request and response contracts are consistent and backward compatible where necessary. If a reviewer leaves a comment, I either make the change or discuss it if there's a technical tradeoff. I treat code reviews as a discussion rather than just an approval process. I also review other developers' pull requests because it helps me understand other areas of the system. Once comments are resolved, tests are passing, and the required approvals are received, we merge the change.</p>
+  </div>
+  <div class="story-block" id="question-10">
+    <h3>10. How do you deploy your application?</h3>
+    <p>Our deployment process is mostly automated through CI/CD rather than manually copying application files to servers. After the code is reviewed and merged, the pipeline checks out the code, builds the application, runs automated tests and code-quality checks, and then creates the deployable artifact or container image. That version is deployed first to a lower environment so we can verify the functionality and allow QA to test it. Once everything is validated and the release is approved, we promote the same tested version to production. In my recent project, our services were hosted on Azure, so after deployment I would verify that the application started correctly, health endpoints were responding, and dependent services such as the database, Kafka, Redis, and external APIs were behaving normally. I consider deployment complete only after we confirm the application is healthy and the important production metrics remain stable.</p>
+  </div>
+  <div class="story-block" id="question-11">
+    <h3>11. What do you monitor after a production deployment?</h3>
+    <p>Immediately after a production deployment, I focus on the signals that can tell us quickly whether the new version introduced a problem. I first check application health and startup logs to make sure all services came up successfully. Then I monitor error rates, API response times, request volume, CPU and memory usage, and database connection behavior. If the release involves Kafka, I also watch consumer lag and processing failures. For external integrations, I check timeout and error rates because sometimes the application itself looks healthy while a dependency is failing. I also look specifically at logs related to the feature we just released instead of only watching overall system metrics. If we changed an important business workflow, we verify a few real transactions as well. We usually monitor more closely immediately after release, because catching an abnormal trend early makes troubleshooting or rollback much easier.</p>
+  </div>
+  <div class="story-block" id="question-12">
+    <h3>12. What do you do if a deployment fails?</h3>
+    <p>First, I determine where the failure happened. If the CI/CD pipeline failed during the build or automated tests, I check the pipeline logs and fix the underlying code, configuration, or dependency issue before attempting another deployment. If the deployment completed but the application fails to start, I check startup logs, environment variables, configuration, database migrations, and connectivity to dependent services. If production is already affected, restoring service becomes the priority rather than debugging indefinitely in production. Depending on the issue, we either roll back to the last known stable version or fix forward if the problem is very small and the solution is clear. After service is stable, we reproduce the failure in a lower environment and identify the actual root cause. I also make sure we add a test or deployment check where possible so that the same type of failure gets caught earlier in future releases.</p>
+  </div>
+  <div class="story-block" id="question-13">
+    <h3>13. How do you rollback a production release?</h3>
+    <p>I try to make rollback straightforward by treating every release as a versioned artifact rather than rebuilding old code when something goes wrong. If a new production release introduces a serious issue, we first confirm that rolling back is safe, especially if the release includes database schema changes. Then we redeploy the previously validated application or container version through the deployment pipeline. After rollback, I verify the health endpoints, logs, API error rates, response times, and the business flow that was affected to make sure the system is stable again. Database changes require more care because application rollback is easy only when schema changes are backward compatible. That's why I prefer additive database changes where possible instead of immediately removing or renaming columns. Once production is stable, we investigate the failed release separately, reproduce the problem, implement the fix, test it properly, and then schedule another deployment rather than rushing the same change back into production.</p>
+  </div>
+  <div class="story-block" id="question-14">
+    <h3>14. What is SDLC, and what are its main phases?</h3>
+    <p><strong>SDLC (Software Development Life Cycle)</strong> is a structured process for building and maintaining quality software that meets user needs within the planned time and budget.</p>
     <ol>
-      <li><a href="#behavioral-01">Tell me about a time you solved a difficult/challenging production bug.</a></li>
-      <li><a href="#behavioral-02">Tell me about a time you failed and what you learned from it.</a></li>
-      <li><a href="#behavioral-03">What is your greatest strength and your biggest weakness?</a></li>
-      <li><a href="#behavioral-04">Tell me about a time you disagreed with a manager or technical decision.</a></li>
-      <li><a href="#behavioral-05">Tell me about a time you adjusted priorities to meet changing demands.</a></li>
-      <li><a href="#behavioral-06">Give an example of a conflict on a team and how you handled it.</a></li>
-      <li><a href="#behavioral-07">Tell me about a time you took ownership outside your responsibility.</a></li>
-      <li><a href="#behavioral-08">Tell me about a missed deadline or late delivery.</a></li>
-      <li><a href="#behavioral-09">Tell me about a time you had to learn something quickly.</a></li>
-      <li><a href="#behavioral-10">Tell me about a time you received critical feedback.</a></li>
-      <li><a href="#behavioral-11">Describe a challenging bug or performance issue you resolved.</a></li>
-      <li><a href="#behavioral-12">Tell me about a time you improved performance or code quality.</a></li>
-      <li><a href="#behavioral-13">How do you handle unclear or changing requirements?</a></li>
-      <li><a href="#behavioral-14">Tell me about a project that did not go as planned.</a></li>
-      <li><a href="#behavioral-15">Tell me about balancing quality with delivery speed.</a></li>
-      <li><a href="#behavioral-16">How do you approach an unfamiliar codebase or problem?</a></li>
-      <li><a href="#behavioral-17">Tell me about the toughest decision you made recently.</a></li>
-      <li><a href="#behavioral-18">Tell me about a time you stepped into a leadership role.</a></li>
-      <li><a href="#behavioral-19">Describe a disagreement with a team member and how you resolved it.</a></li>
-      <li><a href="#behavioral-20">Tell me about communicating a technical risk to a non-technical stakeholder.</a></li>
+      <li><strong>Planning:</strong> Define the project's goals, scope, budget, timeline, and required resources. Evaluate feasibility and identify potential risks before starting.</li>
+      <li><strong>Requirements analysis:</strong> Work with stakeholders to understand what the software should do. Document functional requirements, such as login and payments, and nonfunctional requirements, such as performance and security.</li>
+      <li><strong>Design:</strong> Decide how the software will be built, including its architecture, database, APIs, and user interface. Choose suitable technologies and plan how components will interact.</li>
+      <li><strong>Development:</strong> Write code based on the requirements and design. Developers use version control, conduct code reviews, and perform unit testing to check individual components.</li>
+      <li><strong>Testing:</strong> Verify that the software meets requirements and works correctly. Perform integration, system, performance, security, and user acceptance testing as appropriate; report defects, fix them, and retest.</li>
+      <li><strong>Deployment:</strong> Release the software to production so users can access it. Configure the environment, apply necessary database changes, verify critical features, and prepare a rollback plan.</li>
+      <li><strong>Maintenance:</strong> Monitor the application after release, resolve issues, and apply security updates. Improve performance and add or modify features based on user feedback and business needs.</li>
     </ol>
+    <p>In <strong>Agile</strong>, these activities repeat in short iterations, allowing teams to incorporate feedback and deliver improvements regularly.</p>
   </div>
 </div>
