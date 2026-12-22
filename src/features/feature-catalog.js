@@ -8,7 +8,8 @@ export const featureCatalog = {
   },
   backend: {
     'java-spring': ['java-topics', 'spring-topics', 'solid-patterns'],
-    tooling: ['git-commands', 'junit-concepts', 'mongodb']
+    tooling: ['git-commands', 'junit-concepts', 'mongodb'],
+    sql: ['mysql-write-lifecycle']
   },
   devops: {
     commands: ['devops-daily', 'devops-useful'],

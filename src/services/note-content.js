@@ -4,6 +4,10 @@ const featureNotes = import.meta.glob('../features/**/*.html', { query: '?raw', 
 const featureNoteByName = Object.fromEntries(Object.keys(featureNotes).map(key => [key.split('/').pop(), key]));
 const featureAssets = import.meta.glob('../features/**/assets/**/*', { query: '?url', import: 'default', eager: true });
 import concurrencyImage from '../features/backend/java-spring/assets/concurrency-concepts.png?url';
+import mysqlTransactionsGuide from '../features/backend/sql/assets/mysql-transactions-guide.png?url';
+import mysqlWriteLifecycle from '../features/backend/sql/assets/mysql-write-lifecycle.png?url';
+import springTransactionPropagation from '../features/backend/sql/assets/spring-transaction-propagation.png?url';
+import mysqlTransactionIsolation from '../features/backend/sql/assets/mysql-transaction-isolation.png?url';
 const featureAliases = {
   'library/sd/notes/': 'features/system-design/notes/',
   'library/genai/notes/': 'features/genai/notes/'
@@ -85,6 +89,36 @@ export async function loadNoteContent(note) {
     original = doc.body.innerHTML;
   }
   if (isStreams) return approaches.addStreamApproaches(original + supplement);
+  if (note.repo === 'interview' && note.id === 'mysql-write-lifecycle') {
+    const doc = new DOMParser().parseFromString(original, 'text/html');
+    const header = doc.querySelector('.section-header');
+    const first = doc.createElement('img');
+    first.src = mysqlWriteLifecycle;
+    first.alt = 'MySQL InnoDB database write lifecycle complete view';
+    first.loading = 'lazy';
+    first.decoding = 'async';
+    first.style.cssText = 'display:block;width:100%;max-width:1226px;height:auto;margin:24px auto;border-radius:8px';
+    const second = doc.createElement('img');
+    second.src = mysqlTransactionsGuide;
+    second.alt = 'MySQL InnoDB database transactions complete guide';
+    second.loading = 'lazy';
+    second.decoding = 'async';
+    second.style.cssText = 'display:block;width:100%;max-width:1536px;height:auto;margin:24px auto;border-radius:8px';
+    const third = doc.createElement('img');
+    third.src = springTransactionPropagation;
+    third.alt = 'Spring transactional transaction propagation guide';
+    third.loading = 'lazy';
+    third.decoding = 'async';
+    third.style.cssText = 'display:block;width:100%;max-width:1536px;height:auto;margin:24px auto;border-radius:8px';
+    const fourth = doc.createElement('img');
+    fourth.src = mysqlTransactionIsolation;
+    fourth.alt = 'MySQL InnoDB transaction isolation complete guide';
+    fourth.loading = 'lazy';
+    fourth.decoding = 'async';
+    fourth.style.cssText = 'display:block;width:100%;max-width:1536px;height:auto;margin:24px auto;border-radius:8px';
+    header?.after(first, second, third, fourth);
+    return doc.body.innerHTML;
+  }
   if (note.repo === 'interview' && note.id === 'java-topics') {
     const doc = new DOMParser().parseFromString(original, 'text/html');
     const heading = [...doc.querySelectorAll('h3')].find(element => element.textContent.trim() === 'Multithreading');

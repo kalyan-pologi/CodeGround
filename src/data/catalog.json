@@ -127,6 +127,12 @@
   },
   {
     "repo": "interview",
+    "id": "mysql-write-lifecycle",
+    "title": "MySQL",
+    "file": "features/backend/sql/content/mysql-write-lifecycle.html"
+  },
+  {
+    "repo": "interview",
     "id": "proj-accenture",
     "title": "Accenture (MyHub)",
     "file": "features/home/project-writeups/content/proj-accenture.html"

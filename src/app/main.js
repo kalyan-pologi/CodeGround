@@ -27,7 +27,7 @@ async function loadSupabase() {
 const tabs = ['Home', 'Backend Notes', 'Backend Practice', 'DevOps', 'Web', 'SD', 'GenAI'];
 const slugs = ['home', 'backend', 'practice', 'devops', 'web', 'sd', 'genai'];
 const groups = {
-  backend: [['Java & Spring', featureCatalog.backend['java-spring']], ['Tooling', featureCatalog.backend.tooling]],
+  backend: [['Java & Spring', featureCatalog.backend['java-spring']], ['Tooling', featureCatalog.backend.tooling], ['SQL', featureCatalog.backend.sql]],
   practice: [['Java Interview Questions', ['java-interview-questions']], ['Reidy Tasks', ['@tasks']], ['Java Backend Tasks', ['@workspace']], ['Java Core Tasks', ['java-snippets']], ['SQL', ['sql-snippets']], ['Java & Spring Practice MCQs', ['@debugging']]],
   devops: [['Commands', featureCatalog.devops.commands], ['Infrastructure', featureCatalog.devops.infrastructure], ['Cloud', featureCatalog.devops.cloud]],
   web: [['Fundamentals', featureCatalog.web.fundamentals], ['Frameworks', ['react', '@react-tasks', ...featureCatalog.web.frameworks.filter(id => id !== 'react')]]],
@@ -125,7 +125,7 @@ function closeDropdown(restoreFocus = false) {
 }
 function scheduleClose() { clearTimeout(closeTimer); closeTimer = setTimeout(() => { if (!topicMenu.contains(document.activeElement)) closeDropdown(); }, 220); }
 function positionDropdown(tab) {
-  const sizes = { home: [680, 3], backend: [560, 2], practice: [310, 1], devops: [640, 3], web: [580, 2], sd: [680, 2], genai: [680, 2] };
+  const sizes = { home: [680, 3], backend: [680, 3], practice: [310, 1], devops: [640, 3], web: [580, 2], sd: [680, 2], genai: [680, 2] };
   const [preferredWidth, columns] = sizes[tab];
   const width = Math.min(preferredWidth, window.innerWidth - 24);
   const trigger = document.querySelector('[data-tab="' + tab + '"]').getBoundingClientRect();
