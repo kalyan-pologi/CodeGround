@@ -8,6 +8,7 @@ import mysqlTransactionsGuide from '../features/backend/sql/assets/mysql-transac
 import mysqlWriteLifecycle from '../features/backend/sql/assets/mysql-write-lifecycle.png?url';
 import springTransactionPropagation from '../features/backend/sql/assets/spring-transaction-propagation.png?url';
 import mysqlTransactionIsolation from '../features/backend/sql/assets/mysql-transaction-isolation.png?url';
+import mysqlConcurrencyMvcc from '../features/backend/sql/assets/mysql-concurrency-mvcc.png?url';
 const featureAliases = {
   'library/sd/notes/': 'features/system-design/notes/',
   'library/genai/notes/': 'features/genai/notes/'
@@ -116,7 +117,13 @@ export async function loadNoteContent(note) {
     fourth.loading = 'lazy';
     fourth.decoding = 'async';
     fourth.style.cssText = 'display:block;width:100%;max-width:1536px;height:auto;margin:24px auto;border-radius:8px';
-    header?.after(first, second, third, fourth);
+    const fifth = doc.createElement('img');
+    fifth.src = mysqlConcurrencyMvcc;
+    fifth.alt = 'MySQL InnoDB concurrency locks MVCC isolation levels and undo logs guide';
+    fifth.loading = 'lazy';
+    fifth.decoding = 'async';
+    fifth.style.cssText = 'display:block;width:100%;max-width:1536px;height:auto;margin:24px auto;border-radius:8px';
+    header?.after(first, second, third, fourth, fifth);
     return doc.body.innerHTML;
   }
   if (note.repo === 'interview' && note.id === 'java-topics') {
