@@ -5,137 +5,323 @@
   </header>
 
   <h2>1. Create and configure a repository</h2>
-  <pre><code>git init
+  <pre><code># Create a new Git repository in this folder
+git init
+
+# Download a remote repository and its commit history
 git clone &lt;ssh-or-https-url&gt; &lt;folder-name&gt;
 
+# Read or change your Git identity and settings
 git config --global user.name "Kalyan Pologi"
+
+# Read or change your Git identity and settings
 git config --global user.email "kalyan@gmail.com"
+
+# Read or change your Git identity and settings
 git config user.name</code></pre>
 
   <h2>2. Inspect changes</h2>
-  <pre><code>git status
+  <pre><code># Show changed, staged, and untracked files
+git status
+
+# Show changed, staged, and untracked files
 git status -s
+
+# Show changed, staged, and untracked files
 git status -sb
+
+# Show edits not yet staged for commit
 git diff
+
+# Show changes currently staged for commit
 git diff --staged
+
+# Show edits not yet staged for commit
 git diff HEAD
+
+# Show edits not yet staged for commit
 git diff HEAD~2 HEAD
+
+# Show edits not yet staged for commit
 git diff &lt;commit-1&gt; &lt;commit-2&gt;
+
+# Display the repository commit history
 git log
+
+# Display the repository commit history
 git log --oneline</code></pre>
 
   <h2>3. Stage and commit work</h2>
-  <pre><code>git add &lt;file&gt;
+  <pre><code># Select file changes for the next commit
+git add &lt;file&gt;
+
+# Select file changes for the next commit
 git add -f &lt;file&gt;
+
+# Select file changes for the next commit
 git add .
+
+# Select file changes for the next commit
 git add -A
+
+# Remove a file from the staging area
 git restore --staged &lt;file&gt;
 
+# Save staged changes with a descriptive message
 git commit -m "message"
+
+# Save staged changes with a descriptive message
 git commit -am "message"</code></pre>
 
   <h2>4. Branches and switching</h2>
-  <pre><code>git branch --list "feature-*"
+  <pre><code># List, create, rename, or delete branches
+git branch --list "feature-*"
+
+# List, create, rename, or delete branches
 git branch -a
+
+# List, create, rename, or delete branches
 git branch -r
+
+# List, create, rename, or delete branches
 git branch -v
+
+# List, create, rename, or delete branches
 git branch -vv
+
+# List, create, rename, or delete branches
 git branch --show-current
+
+# List, create, rename, or delete branches
 git branch -d &lt;branch&gt;
+
+# List, create, rename, or delete branches
 git branch -D &lt;branch&gt;
+
+# List, create, rename, or delete branches
 git branch -m &lt;old-name&gt; &lt;new-name&gt;
 
+# Switch branches or create a new branch
 git switch -c &lt;branch&gt;
+
+# Switch branches or create a new branch
 git switch &lt;branch&gt;
+
+# Switch branches or create a new branch
 git switch -
+
+# Switch branches or create a new branch
 git switch --discard-changes &lt;branch&gt;
+
+# Switch branches or create a new branch
 git switch --detach HEAD~1
 
+# Switch to another existing branch
 git checkout -b &lt;branch&gt;
+
+# Switch to another existing branch
 git checkout &lt;branch&gt;
+
+# Switch to another existing branch
 git checkout -q main</code></pre>
 
   <h2>5. Integrate branches</h2>
-  <pre><code>git merge &lt;branch&gt;
+  <pre><code># Combine another branch into the current branch
+git merge &lt;branch&gt;
+
+# Combine another branch into the current branch
 git merge --no-ff &lt;branch&gt;
+
+# Combine another branch into the current branch
 git merge --ff-only &lt;branch&gt;
+
+# Combine another branch into the current branch
 git merge --squash &lt;branch&gt;
+
+# Combine another branch into the current branch
 git merge --no-commit &lt;branch&gt;
+
+# Combine another branch into the current branch
 git merge --abort
 
+# Replay commits on top of another branch
 git rebase &lt;base-branch&gt;
+
+# Replay commits on top of another branch
 git rebase --continue
+
+# Replay commits on top of another branch
 git rebase --abort
+
+# Replay commits on top of another branch
 git rebase --skip
 
+# Apply one selected commit onto this branch
 git cherry-pick &lt;commit&gt;
+
+# Apply one selected commit onto this branch
 git cherry-pick -n &lt;commit&gt;
+
+# Apply one selected commit onto this branch
 git cherry-pick -e &lt;commit&gt;</code></pre>
 
   <h2>6. Save, restore, or undo work</h2>
-  <pre><code>git stash push -m "Work in progress"
+  <pre><code># Temporarily store unfinished changes for later
+git stash push -m "Work in progress"
+
+# Temporarily store unfinished changes for later
 git stash list
+
+# Temporarily store unfinished changes for later
 git stash show -p stash@{0}
+
+# Temporarily store unfinished changes for later
 git stash apply stash@{1}
+
+# Temporarily store unfinished changes for later
 git stash pop
+
+# Temporarily store unfinished changes for later
 git stash drop stash@{1}
+
+# Temporarily store unfinished changes for later
 git stash clear
 
+# Restore files or discard local file edits
 git restore &lt;file&gt;
+
+# Remove a file from the staging area
 git restore --staged &lt;file&gt;
+
+# Restore files or discard local file edits
 git restore --source=HEAD~2 &lt;file&gt;
+
+# Move HEAD or undo local staging changes
 git reset HEAD &lt;file&gt;
+
+# Move HEAD or undo local staging changes
 git reset --soft HEAD~1
+
+# Move HEAD or undo local staging changes
 git reset HEAD~1
+
+# Move HEAD or undo local staging changes
 git reset --hard HEAD~1
+
+# Safely undo a commit by creating another commit
 git revert HEAD
+
+# Safely undo a commit by creating another commit
 git revert &lt;commit&gt;
+
+# Safely undo a commit by creating another commit
 git revert -m 1 &lt;merge-commit&gt;</code></pre>
 
   <h2>7. Remotes and synchronization</h2>
-  <pre><code>git remote -v
+  <pre><code># View or manage connected remote repositories
+git remote -v
+
+# View or manage connected remote repositories
 git remote show origin
+
+# View or manage connected remote repositories
 git remote add upstream &lt;url&gt;
+
+# View or manage connected remote repositories
 git remote set-url origin &lt;url&gt;
 
+# Download remote changes without merging them locally
 git fetch
+
+# Download remote changes without merging them locally
 git fetch origin
+
+# Download remote changes without merging them locally
 git fetch --all
+
+# Download remote changes without merging them locally
 git fetch --prune
+
+# Download and integrate updates from a remote repository
 git pull origin main
+
+# Download and integrate updates from a remote repository
 git pull --rebase origin main
+
+# Download and integrate updates from a remote repository
 git pull --no-rebase origin main
+
+# Download and integrate updates from a remote repository
 git pull --ff-only origin main
 
+# Upload local commits and branches to a remote
 git push origin main
+
+# Upload local commits and branches to a remote
 git push -u origin &lt;branch&gt;
+
+# Upload local commits and branches to a remote
 git push --all origin
+
+# Upload local commits and branches to a remote
 git push --tags origin
+
+# Upload local commits and branches to a remote
 git push --dry-run origin main
+
+# Upload local commits and branches to a remote
 git push --delete origin &lt;branch&gt;</code></pre>
 
   <h2>8. File operations and cleanup</h2>
-  <pre><code>git rm &lt;file&gt;
+  <pre><code># Delete tracked files and stage their removal
+git rm &lt;file&gt;
+
+# Delete tracked files and stage their removal
 git rm --cached &lt;file&gt;
+
+# Delete tracked files and stage their removal
 git rm -r &lt;directory&gt;
+
+# Move or rename tracked files while preserving history
 git mv &lt;old-path&gt; &lt;new-path&gt;
+
+# Display the repository commit history
 git log --follow &lt;file&gt;
 
+# Delete untracked files from the working directory
 git clean -n
+
+# Delete untracked files from the working directory
 git clean -f
+
+# Delete untracked files from the working directory
 git clean -fd</code></pre>
 
   <h2>9. Tags</h2>
-  <pre><code>git tag v1.0
+  <pre><code># Create or inspect version tags for releases
+git tag v1.0
+
+# Create or inspect version tags for releases
 git tag -a v1.0 -m "First release"
+
+# Create or inspect version tags for releases
 git tag -l "v1.*"
+
+# Upload local commits and branches to a remote
 git push origin v1.0</code></pre>
 
   <h2>10. Resolve merge conflicts</h2>
-  <pre><code>git checkout --ours &lt;file&gt;
+  <pre><code># Switch to another existing branch
+git checkout --ours &lt;file&gt;
+
+# Switch to another existing branch
 git checkout --theirs &lt;file&gt;
+
 # Or edit the file, then stage the resolved result
+# Select file changes for the next commit
 git add &lt;file&gt;
+
+# Combine another branch into the current branch
 git merge --continue</code></pre>
 
   <h2>Choosing between similar commands</h2>
