@@ -9,6 +9,7 @@ import mysqlWriteLifecycle from '../features/backend/sql/assets/mysql-write-life
 import springTransactionPropagation from '../features/backend/sql/assets/spring-transaction-propagation.png?url';
 import mysqlTransactionIsolation from '../features/backend/sql/assets/mysql-transaction-isolation.png?url';
 import mysqlConcurrencyMvcc from '../features/backend/sql/assets/mysql-concurrency-mvcc.png?url';
+import gitCommandsCheatSheet from '../features/backend/tooling/assets/git-commands-cheat-sheet.png?url';
 const featureAliases = {
   'library/sd/notes/': 'features/system-design/notes/',
   'library/genai/notes/': 'features/genai/notes/'
@@ -124,6 +125,17 @@ export async function loadNoteContent(note) {
     fifth.decoding = 'async';
     fifth.style.cssText = 'display:block;width:100%;max-width:1536px;height:auto;margin:24px auto;border-radius:8px';
     header?.after(first, second, third, fourth, fifth);
+    return doc.body.innerHTML;
+  }
+  if (note.repo === 'interview' && note.id === 'git-commands') {
+    const doc = new DOMParser().parseFromString(original, 'text/html');
+    const image = doc.createElement('img');
+    image.src = gitCommandsCheatSheet;
+    image.alt = 'Git commands complete cheat sheet';
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.style.cssText = 'display:block;width:100%;max-width:1536px;height:auto;margin:0 auto 28px;border-radius:8px';
+    doc.querySelector('.section-header')?.after(image);
     return doc.body.innerHTML;
   }
   if (note.repo === 'interview' && note.id === 'java-topics') {

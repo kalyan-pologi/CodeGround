@@ -1,51 +1,149 @@
-<div class="section-header">
-  <div class="tag">Tooling</div>
-  <h1>🔧 Git Commands</h1>
-  <p>Reference for common Git commands.</p>
-</div>
+<div class="section">
+  <header class="section-header">
+    <div class="tag">Tooling</div>
+    <h1>Git Commands</h1>
+  </header>
 
-<div class="note-body">
-  <h2>Setup & Config</h2>
+  <h2>1. Create and configure a repository</h2>
+  <pre><code>git init
+git clone &lt;ssh-or-https-url&gt; &lt;folder-name&gt;
+
+git config --global user.name "Kalyan Pologi"
+git config --global user.email "kalyan@gmail.com"
+git config user.name</code></pre>
+
+  <h2>2. Inspect changes</h2>
+  <pre><code>git status
+git status -s
+git status -sb
+git diff
+git diff --staged
+git diff HEAD
+git diff HEAD~2 HEAD
+git diff &lt;commit-1&gt; &lt;commit-2&gt;
+git log
+git log --oneline</code></pre>
+
+  <h2>3. Stage and commit work</h2>
+  <pre><code>git add &lt;file&gt;
+git add -f &lt;file&gt;
+git add .
+git add -A
+git restore --staged &lt;file&gt;
+
+git commit -m "message"
+git commit -am "message"</code></pre>
+
+  <h2>4. Branches and switching</h2>
+  <pre><code>git branch --list "feature-*"
+git branch -a
+git branch -r
+git branch -v
+git branch -vv
+git branch --show-current
+git branch -d &lt;branch&gt;
+git branch -D &lt;branch&gt;
+git branch -m &lt;old-name&gt; &lt;new-name&gt;
+
+git switch -c &lt;branch&gt;
+git switch &lt;branch&gt;
+git switch -
+git switch --discard-changes &lt;branch&gt;
+git switch --detach HEAD~1
+
+git checkout -b &lt;branch&gt;
+git checkout &lt;branch&gt;
+git checkout -q main</code></pre>
+
+  <h2>5. Integrate branches</h2>
+  <pre><code>git merge &lt;branch&gt;
+git merge --no-ff &lt;branch&gt;
+git merge --ff-only &lt;branch&gt;
+git merge --squash &lt;branch&gt;
+git merge --no-commit &lt;branch&gt;
+git merge --abort
+
+git rebase &lt;base-branch&gt;
+git rebase --continue
+git rebase --abort
+git rebase --skip
+
+git cherry-pick &lt;commit&gt;
+git cherry-pick -n &lt;commit&gt;
+git cherry-pick -e &lt;commit&gt;</code></pre>
+
+  <h2>6. Save, restore, or undo work</h2>
+  <pre><code>git stash push -m "Work in progress"
+git stash list
+git stash show -p stash@{0}
+git stash apply stash@{1}
+git stash pop
+git stash drop stash@{1}
+git stash clear
+
+git restore &lt;file&gt;
+git restore --staged &lt;file&gt;
+git restore --source=HEAD~2 &lt;file&gt;
+git reset HEAD &lt;file&gt;
+git reset --soft HEAD~1
+git reset HEAD~1
+git reset --hard HEAD~1
+git revert HEAD
+git revert &lt;commit&gt;
+git revert -m 1 &lt;merge-commit&gt;</code></pre>
+
+  <h2>7. Remotes and synchronization</h2>
+  <pre><code>git remote -v
+git remote show origin
+git remote add upstream &lt;url&gt;
+git remote set-url origin &lt;url&gt;
+
+git fetch
+git fetch origin
+git fetch --all
+git fetch --prune
+git pull origin main
+git pull --rebase origin main
+git pull --no-rebase origin main
+git pull --ff-only origin main
+
+git push origin main
+git push -u origin &lt;branch&gt;
+git push --all origin
+git push --tags origin
+git push --dry-run origin main
+git push --delete origin &lt;branch&gt;</code></pre>
+
+  <h2>8. File operations and cleanup</h2>
+  <pre><code>git rm &lt;file&gt;
+git rm --cached &lt;file&gt;
+git rm -r &lt;directory&gt;
+git mv &lt;old-path&gt; &lt;new-path&gt;
+git log --follow &lt;file&gt;
+
+git clean -n
+git clean -f
+git clean -fd</code></pre>
+
+  <h2>9. Tags</h2>
+  <pre><code>git tag v1.0
+git tag -a v1.0 -m "First release"
+git tag -l "v1.*"
+git push origin v1.0</code></pre>
+
+  <h2>10. Resolve merge conflicts</h2>
+  <pre><code>git checkout --ours &lt;file&gt;
+git checkout --theirs &lt;file&gt;
+# Or edit the file, then stage the resolved result
+git add &lt;file&gt;
+git merge --continue</code></pre>
+
+  <h2>Choosing between similar commands</h2>
   <ul>
-    <li><code>git init</code>, initialize a new Git repository</li>
-    <li><code>git config</code>, configure Git settings (username, email, etc.)</li>
-    <li><code>git clone</code>, copy a remote repository locally</li>
-    <li><code>git remote</code>, manage remote connections</li>
+    <li><code>git fetch</code> downloads remote commits without changing your branch. <code>git pull</code> fetches and integrates them.</li>
+    <li><code>git switch</code> manages branches. <code>git restore</code> manages file contents.</li>
+    <li><code>git merge</code> preserves shared history. <code>git rebase</code> creates a linear history by replaying commits and changing their hashes.</li>
+    <li><code>git revert</code> safely undoes a pushed commit with a new commit. Use <code>git reset</code> for local history that has not been shared.</li>
+    <li><code>git clean -n</code> previews untracked-file cleanup. Review it before using <code>git clean -f</code> or <code>git clean -fd</code>.</li>
   </ul>
-
-  <h2>Day to Day</h2>
-  <ul>
-    <li><code>git status</code>, show current changes and staged files</li>
-    <li><code>git add</code>, stage files for commit</li>
-    <li><code>git commit</code>, save staged changes to the local repo</li>
-    <li><code>git push</code>, upload commits to the remote repo</li>
-    <li><code>git pull</code>, fetch and merge changes from remote</li>
-    <li><code>git fetch</code>, download changes without merging</li>
-  </ul>
-
-  <h2>Branching</h2>
-  <ul>
-    <li><code>git branch</code>, create or view branches</li>
-    <li><code>git checkout</code>, switch between branches</li>
-    <li><code>git merge</code>, merge another branch into the current one</li>
-    <li><code>git rebase</code>, reapply commits on top of another base branch</li>
-  </ul>
-
-  <h2>History & Undo</h2>
-  <ul>
-    <li><code>git log</code>, view commit history</li>
-    <li><code>git diff</code>, show differences between commits or files</li>
-    <li><code>git stash</code>, temporarily save uncommitted changes</li>
-    <li><code>git reset</code>, unstage or undo commits</li>
-    <li><code>git revert</code>, undo a commit by creating a new commit</li>
-    <li><code>git cherry-pick</code>, apply a specific commit from another branch</li>
-  </ul>
-
-  <h2>Notes from real usage</h2>
-  <p><code>git rebase</code> keeps history linear, which is nicer to read, but rewrites commit
-    hashes, so it should never be used on a shared branch someone else has already pulled.
-    <code>git merge</code> is safer for shared branches since it preserves history as-is with a
-    merge commit. <code>git revert</code> is the safe undo for anything already pushed since it
-    adds a new commit instead of rewriting history, while <code>git reset</code> is fine for local,
-    unpushed commits only.</p>
 </div>
